@@ -1,6 +1,6 @@
 // Prochaines ouvertures de la P'tite Boutik, lues dans sa base (Firestore, lecture publique) :
 // règles habituelles (ex. 1ers et 3es mercredis et samedis), fermetures et ouvertures exceptionnelles.
-// Le calcul reprend src/composables/openingDates.js du dépôt vbelleton/petite_boutik_solidaire
+// Le calcul reprend src/composables/openingDates.js du dépôt belletonv-cloud/petite_boutik_solidaire
 // (recurringDates + buildOpeningDates) : si la règle change là-bas, la reporter ici.
 
 const PROJET = "la-petite-boutik";

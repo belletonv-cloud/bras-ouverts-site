@@ -26,7 +26,7 @@ Site de l’association Bras Ouverts, en deux côtés : la P’tite Boutik Solid
 
 ## La P’tite Boutik sous /boutik/
 
-Sur le même domaine (prévu : `brasouverts.bzh`), `/boutik/…` affiche le site de la P’tite Boutik : `functions/boutik/[[path]].js` relaie chaque requête vers son propre projet Pages (`petite-boutik-solidaire.pages.dev/boutik/…`, dépôt `vbelleton/petite_boutik_solidaire`). La boutique garde donc tout : admin (`/boutik/admin`), agenda des ouvertures, photos, appli installable. Variable facultative `BOUTIK_ORIGIN` pour viser une préversion. Chaque fichier de la boutique compte comme un appel de fonction (100 000 gratuits par jour, très au-delà des besoins).
+Sur le même domaine (prévu : `brasouverts.bzh`), `/boutik/…` affiche le site de la P’tite Boutik : `functions/boutik/[[path]].js` relaie chaque requête vers son propre projet Pages (`petite-boutik-solidaire.pages.dev/boutik/…`, dépôt `belletonv-cloud/petite_boutik_solidaire`). La boutique garde donc tout : admin (`/boutik/admin`), agenda des ouvertures, photos, appli installable. Variable facultative `BOUTIK_ORIGIN` pour viser une préversion. Chaque fichier de la boutique compte comme un appel de fonction (100 000 gratuits par jour, très au-delà des besoins).
 
 **Menu commun** : le build publie `/menu.json` (les liens du menu, adresses absolues). La boutique le lit pour afficher exactement le même menu, avec le même bouton de thème clair/sombre (même mémoire `bras-ouverts-theme`, partagée puisque même domaine). Changer le menu dans Pages CMS le change donc aussi sur la boutique.
 
@@ -42,7 +42,7 @@ Un texte entre crochets dans le contenu, comme `[à compléter]`, s’affiche en
 
 ## Modifier le contenu (administration)
 
-Comme pour Kap’Itou : https://app.pagescms.org, connexion avec le compte GitHub `vbelleton`, installer l’application Pages CMS sur ce dépôt, puis ajouter les administrateurs dans **Collaborators** (connexion par e-mail, pas besoin de compte GitHub). Raccourci : `/admin` sur le site.
+Comme pour Kap’Itou : https://app.pagescms.org, connexion avec le compte GitHub `belletonv-cloud`, installer l’application Pages CMS sur ce dépôt, puis ajouter les administrateurs dans **Collaborators** (connexion par e-mail, pas besoin de compte GitHub). Raccourci : `/admin` sur le site.
 
 Pour ouvrir un nouveau Parcours Alpha : bloc « Parcours Alpha et inscription » → « Parcours proposés à l’inscription » → ajouter un parcours avec un identifiant neuf (ex. `alpha-2027-printemps`), son nom et son nombre de places. Décocher « Inscriptions ouvertes » sur l’ancien. Ne pas changer l’identifiant d’un parcours dont les inscriptions ont commencé.
 

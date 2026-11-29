@@ -1,4 +1,4 @@
-// COPIE de vbelleton/eglise-cieux-ouverts : utils/churchEvents.js (même moteur que l'agenda de l'église).
+// COPIE de belletonv-cloud/eglise-cieux-ouverts : utils/churchEvents.js (même moteur que l'agenda de l'église).
 // Ne pas modifier ici seul : corriger là-bas, puis recopier le fichier (npm test vérifie l'agenda).
 
 // Logique pure des événements (Worker eglise-app) : expansion des récurrences,
