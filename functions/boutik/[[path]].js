@@ -1,5 +1,5 @@
 // brasouverts.bzh/boutik/… : la P'tite Boutik Solidaire, servie depuis son propre projet Cloudflare Pages
-// (dépôt vbelleton/petite_boutik_solidaire, construit pour vivre sous /boutik/). On relaie la requête
+// (dépôt belletonv-cloud/petite_boutik_solidaire, construit pour vivre sous /boutik/). On relaie la requête
 // telle quelle : la boutique garde son admin, son agenda, ses photos et son appli installable.
 // BOUTIK_ORIGIN (facultatif) : autre adresse du projet boutique, par exemple une préversion.
 const ORIGINE = "https://petite-boutik-solidaire.pages.dev";

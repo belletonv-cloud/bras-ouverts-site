@@ -26,6 +26,6 @@ test("la page demande au Worker l'agenda Bras Ouverts et les événements publi�
 
 test("le moteur est la copie exacte de celui du site de l'église (en-tête mis à part)", () => {
   const src = readFileSync("src/agenda-moteur.js", "utf8");
-  assert.match(src, /^\/\/ COPIE de vbelleton\/eglise-cieux-ouverts : utils\/churchEvents\.js/);
+  assert.match(src, /^\/\/ COPIE de belletonv-cloud\/eglise-cieux-ouverts : utils\/churchEvents\.js/);
   assert.match(src, /export function agendaDe/);
 });

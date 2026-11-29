@@ -1,10 +1,10 @@
 # CLAUDE.md
 
-Site de l’association Bras Ouverts, en deux côtés : la P’tite Boutik Solidaire (son propre dépôt `vbelleton/petite_boutik_solidaire`, servi sous `/boutik/` du même domaine par `functions/boutik/[[path]].js` : ne jamais recopier son code ici) et les actions non cultuelles (maraudes, bénévolat, dons), plus un agenda. Le Parcours Alpha (cultuel) reste dans le code mais masqué. Voir `README.md` pour l’organisation et la mise en ligne.
+Site de l’association Bras Ouverts, en deux côtés : la P’tite Boutik Solidaire (son propre dépôt `belletonv-cloud/petite_boutik_solidaire`, servi sous `/boutik/` du même domaine par `functions/boutik/[[path]].js` : ne jamais recopier son code ici) et les actions non cultuelles (maraudes, bénévolat, dons), plus un agenda. Le Parcours Alpha (cultuel) reste dans le code mais masqué. Voir `README.md` pour l’organisation et la mise en ligne.
 
 - Tout en français : textes, commits, README, messages d’erreur.
 - **Ne jamais reprendre l’identité, les textes ou les visuels de Cieux Ouverts.** Identité propre : bleu marine + turquoise du logo (public/logo.png), Fraunces + Nunito Sans.
-- Base calquée sur `vbelleton/kapitou-site` : pas de framework, pas de dépendance au build. Ne pas ajouter de `wrangler.toml` (il écraserait les réglages Cloudflare).
+- Base calquée sur le site Kap’Itou (`kapitou-site`) : pas de framework, pas de dépendance au build. Ne pas ajouter de `wrangler.toml` (il écraserait les réglages Cloudflare).
 - Données des inscrits = données personnelles : jamais dans le dépôt, les logs (`console.error` sans nom ni e-mail) ni les messages.
 - Tout `fetch` côté serveur a un `signal: AbortSignal.timeout(...)` (sinon un amont muet bloque la requête sans erreur).
 - Le contenu (`content/site.json`) est modifié par des bénévoles via Pages CMS : tout nouveau champ doit être déclaré dans `.pages.yml`, et le build doit tolérer un champ vide ou absent.
