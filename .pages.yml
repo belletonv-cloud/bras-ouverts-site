@@ -183,6 +183,7 @@ content:
               - { name: menu, component: menu }
               - { name: label, component: label }
               - { name: title, component: title }
+              - { name: listeMois, label: "Afficher sous le calendrier la liste détaillée du mois", type: boolean, default: true, description: "Décochée : seul le calendrier s'affiche, et un jour touché montre le détail de ses rendez-vous (horaires, lien)." }
               - { name: intro, label: Introduction, type: text, description: "Couleurs : bleu pour les événements, corail pour la boutique (titre contenant « boutik » ou « boutique »). L'agenda est un calendrier mois par mois (rendez-vous passés compris). Les rendez-vous dont le titre contient « maraude » y figurent en turquoise, date seule (ni lieu ni heure) ; elles viennent de la règle « Prochains rendez-vous » (première maraude + tous les N jours, avec les dates décalées ou annulées), plus celles saisies dans l'agenda. Les dates elles-mêmes se saisissent dans l'écran des événements de l'admin du site de l'église, avec « Publier sur : site Bras Ouverts »." }
               - { name: empty, label: Message quand aucune date n'est prévue, type: string }
 

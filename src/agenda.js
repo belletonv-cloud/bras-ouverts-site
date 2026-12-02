@@ -238,7 +238,17 @@ async function remplir(bloc) {
   suiv.addEventListener("click", () => aller(new Date(mois.getFullYear(), mois.getMonth() + 1, 1)));
   ajd.addEventListener("click", () => aller(debutMois(auj)));
 
+  // Sans liste sous le calendrier (réglage Pages CMS) : un jour touché affiche seulement ses rendez-vous.
+  const sobre = bloc.dataset.liste === "jour";
   function montrerJour(k) {
+    if (sobre) {
+      const ul = el("ul", { class: "ag-items" });
+      for (const it of parJour.get(k) || []) ul.append(it.carte());
+      liste.replaceChildren(ul);
+      liste.dataset.jourChoisi = k;
+      ul.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+      return;
+    }
     const cible = liste.querySelector(`[data-jour="${k}"]`);
     if (!cible) return;
     cible.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
@@ -278,12 +288,17 @@ async function remplir(bloc) {
     grille.replaceChildren(...cellules);
 
     liste.replaceChildren();
+    delete liste.dataset.jourChoisi;
     if (!duMois.length) {
       const prochain = items.find((it) => it.date >= auj && debutMois(it.date) > mois);
       liste.append(el("p", { class: "ag-vide" },
         +mois === +debutMois(auj) || mois > auj ? "Pas de rendez-vous annoncé ce mois-ci." : "Pas de rendez-vous ce mois-là.",
         prochain ? " " : "",
         prochain ? (() => { const b = el("button", { type: "button", class: "cal-lien" }, `Prochain : ${prochain.titre}, ${dateLongue(prochain.date)}`); b.addEventListener("click", () => aller(debutMois(prochain.date))); return b; })() : null));
+      return;
+    }
+    if (sobre) {
+      liste.append(el("p", { class: "ag-astuce" }, "Touchez un jour coloré pour voir le détail."));
       return;
     }
     const ul = el("ul", { class: "ag-items" });

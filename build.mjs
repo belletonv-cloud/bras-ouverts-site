@@ -95,7 +95,7 @@ const renderers = {
       <ul class="ag-legende" aria-label="Couleurs de l’agenda">
         <li class="lg-evenement">Événements</li><li class="lg-maraude">Maraudes</li><li class="lg-boutik">P’tite Boutik</li>
       </ul>
-      <div class="agenda" data-api="${esc(safeUrl(b.api) || AGENDA_API)}" data-max="${Number(b.max) || 12}"${maraudeRegle} data-vide="${esc(b.empty || "Pas de rendez-vous prévu pour le moment. Revenez bientôt !")}">
+      <div class="agenda" data-api="${esc(safeUrl(b.api) || AGENDA_API)}" data-max="${Number(b.max) || 12}"${b.listeMois === false ? ' data-liste="jour"' : ""}${maraudeRegle} data-vide="${esc(b.empty || "Pas de rendez-vous prévu pour le moment. Revenez bientôt !")}">
         <div class="ag-liste" aria-live="polite"><div class="ag-squelette" aria-label="Chargement de l’agenda"></div><div class="ag-squelette"></div></div>
         <noscript><p class="ag-vide">L’agenda a besoin de JavaScript. Écrivez-nous pour connaître les prochaines dates.</p></noscript>
       </div>`, "agenda-sec"),

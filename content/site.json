@@ -130,7 +130,8 @@
       "title": "*Agenda*",
       "intro": "Les événements de l’Association (ciné goûter, fête de l’été, projections…) en bleu, les maraudes en turquoise et les ouvertures de la P’tite Boutik.",
       "empty": "Pas de rendez-vous annoncé pour le moment. Revenez bientôt, ou écrivez-nous pour être prévenu.",
-      "type": "agenda"
+      "type": "agenda",
+      "listeMois": false
     },
     {
       "visible": false,
