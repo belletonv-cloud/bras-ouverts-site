@@ -69,8 +69,19 @@ content:
               - { name: visible, label: Afficher le bandeau, type: boolean, default: true }
               - { name: label, label: Intitulé, type: string }
               - { name: max, label: Nombre de rendez-vous (3 conseillé), type: number }
-              - { name: maraudeDebut, label: "Maraudes : une date de maraude connue (AAAA-MM-JJ)", type: string, description: "Sert seulement si aucune maraude n'est saisie dans l'agenda." }
+              - { name: maraudeDebut, label: "Maraudes : une date de maraude connue (AAAA-MM-JJ)", type: string, description: "Avec le champ suivant, donne toutes les maraudes (agenda, diaporama, liste sous la carte Maraudes). Les maraudes saisies en plus dans l'admin des événements (titre contenant « maraude ») s'y ajoutent. Laisser vide pour n'avoir que celles de l'agenda." }
               - { name: maraudeJours, label: "Maraudes : tous les combien de jours (ex. 14)", type: number }
+              - name: maraudeDecalages
+                label: "Maraudes : dates décalées ou annulées"
+                description: "Quand une maraude de la règle ci-dessus change de jour. Ex. prévue le 26 décembre, nouvelle date le 27. Nouvelle date vide : la maraude est annulée. Les lignes passées peuvent être supprimées."
+                type: object
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: "{fields.prevue} → {fields.nouvelle}"
+                fields:
+                  - { name: prevue, label: "Date prévue par la règle", type: date, options: { format: "yyyy-MM-dd" } }
+                  - { name: nouvelle, label: "Nouvelle date (vide = maraude annulée)", type: date, options: { format: "yyyy-MM-dd" } }
               - { name: imagesFond, label: "Afficher les images en fond des diapos", type: boolean, default: false, description: "Décoché (par défaut) : fond coloré, aucune image. Cochez pour que les images (celle de l'événement, ou celles par défaut ci-dessous) servent de fond." }
               - { name: texteSurImage, label: "Écrire le texte sur l'image", type: boolean, default: true, description: "Quand un rendez-vous a une image (affiche de l'événement saisie dans l'admin des événements, ou image par défaut ci-dessous). Ne sert que si les images de fond sont affichées. Décochez si vos images portent déjà leur texte : seule l'image s'affiche, le texte reste lu par les lecteurs d'écran." }
               - { name: imageEvenement, label: "Image de fond par défaut : événements (facultatif)", type: image, description: "Utilisée quand l'événement n'a pas sa propre image. Sans image : fond coloré." }
@@ -126,6 +137,7 @@ content:
               - { name: label, component: label }
               - { name: title, component: title }
               - { name: intro, label: Introduction, type: text }
+              - { name: afficherDates, label: "Afficher les prochaines dates sous les cartes", type: boolean, default: true, description: "Décochez pour masquer d'un coup les listes « Prochaines ouvertures / maraudes / événements » sous toutes les cartes. Pour une seule carte : son champ « Prochaines dates sous la carte » sur « Aucune »." }
               - name: items
                 label: Cartes (glisser pour changer l'ordre)
                 type: object
@@ -159,7 +171,7 @@ content:
                         - { value: "", label: Aucune }
                         - { value: boutik, label: "Ouvertures de la P'tite Boutik (calendrier de la boutique)" }
                         - { value: evenements, label: "Événements de l'agenda (ciné goûter, fête…)" }
-                        - { value: maraude, label: "Maraudes (date seule : agenda, sinon la règle « Prochains rendez-vous »)" }
+                        - { value: maraude, label: "Maraudes (date seule : règle « Prochains rendez-vous » et agenda)" }
 
           - name: agenda
             label: Agenda (dates gérées dans l'admin des événements)
@@ -169,7 +181,7 @@ content:
               - { name: menu, component: menu }
               - { name: label, component: label }
               - { name: title, component: title }
-              - { name: intro, label: Introduction, type: text, description: "Couleurs : bleu pour les événements, corail pour la boutique (titre contenant « boutik » ou « boutique »). L'agenda est un calendrier mois par mois (rendez-vous passés compris). Les rendez-vous dont le titre contient « maraude » y figurent en turquoise, date seule (ni lieu ni heure) ; sans maraude saisie, les dates viennent de la règle « Prochains rendez-vous » (première maraude + tous les N jours). Les dates elles-mêmes se saisissent dans l'écran des événements de l'admin du site de l'église, avec « Publier sur : site Bras Ouverts »." }
+              - { name: intro, label: Introduction, type: text, description: "Couleurs : bleu pour les événements, corail pour la boutique (titre contenant « boutik » ou « boutique »). L'agenda est un calendrier mois par mois (rendez-vous passés compris). Les rendez-vous dont le titre contient « maraude » y figurent en turquoise, date seule (ni lieu ni heure) ; elles viennent de la règle « Prochains rendez-vous » (première maraude + tous les N jours, avec les dates décalées ou annulées), plus celles saisies dans l'agenda. Les dates elles-mêmes se saisissent dans l'écran des événements de l'admin du site de l'église, avec « Publier sur : site Bras Ouverts »." }
               - { name: empty, label: Message quand aucune date n'est prévue, type: string }
 
           - name: actions
@@ -203,7 +215,7 @@ content:
                         - { value: "", label: Aucune }
                         - { value: boutik, label: "Ouvertures de la P'tite Boutik (calendrier de la boutique)" }
                         - { value: evenements, label: "Événements de l'agenda (ciné goûter, fête…)" }
-                        - { value: maraude, label: "Maraudes (date seule : agenda, sinon la règle « Prochains rendez-vous »)" }
+                        - { value: maraude, label: "Maraudes (date seule : règle « Prochains rendez-vous » et agenda)" }
                   - { name: help, label: Phrase d'appel (ex. comment aider), type: string }
 
           - name: alpha

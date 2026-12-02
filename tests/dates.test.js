@@ -97,3 +97,27 @@ test("motif et horaires saisis dans l'admin de la boutique sur un jour habituel 
   assert.equal(le("2026-11-29").motif, "Marché de Noël");
   assert.equal(le("2026-11-18").motif, "");
 });
+
+test("maraudes : une date décalée ou annulée dans Pages CMS remplace celle de la règle", async () => {
+  const { maraudesParRegle, maraudesEntre, lireDecalages } = await import("../src/prochains.js");
+  const dec = lireDecalages("2026-12-26>2026-12-27,2027-01-09>,n'importe quoi");
+  assert.equal(dec.length, 2);
+  const auj = new Date(2026, 11, 2, 10);
+  assert.deepEqual(maraudesParRegle("2026-11-14", 14, auj, 3).map(iso), ["2026-12-12", "2026-12-26", "2027-01-09"]);
+  assert.deepEqual(maraudesParRegle("2026-11-14", 14, auj, 3, dec).map(iso), ["2026-12-12", "2026-12-27", "2027-01-23"]);
+  // Calendrier de décembre : la maraude du 26 est passée au 27.
+  assert.deepEqual(maraudesEntre("2026-11-14", 14, new Date(2026, 11, 1), new Date(2026, 11, 31), dec).map(iso), ["2026-12-12", "2026-12-27"]);
+  // Une maraude du 30 novembre avancée au 1er décembre reste dans le calendrier de décembre.
+  assert.deepEqual(maraudesEntre("2026-11-14", 14, new Date(2026, 11, 1), new Date(2026, 11, 31), lireDecalages("2026-11-28>2026-12-01")).map(iso), ["2026-12-01", "2026-12-12", "2026-12-26"]);
+  // Reportée de la veille au lendemain : encore annoncée.
+  assert.deepEqual(maraudesParRegle("2026-11-14", 14, new Date(2026, 10, 29, 10), 1, lireDecalages("2026-11-28>2026-11-30")).map(iso), ["2026-11-30"]);
+});
+
+test("Pages CMS : décalages publiés et dates sous les cartes désactivables", async () => {
+  const yml = readFileSync(".pages.yml", "utf8");
+  assert.match(yml, /name: maraudeDecalages/);
+  assert.match(yml, /name: afficherDates/);
+  const js = readFileSync("build.mjs", "utf8");
+  assert.match(js, /b\.afficherDates === false \? "" : prochainesDates\(i\.dates\)/);
+  assert.match(js, /data-maraude-decalages=/);
+});
