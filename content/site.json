@@ -52,22 +52,22 @@
   },
   "blocks": [
     {
-      "type": "hero",
       "visible": true,
       "anchor": "accueil",
       "kicker": "Association solidaire · Morlaix",
       "title": "Ouvrir les bras, *créer du lien*",
       "lead": "Bras Ouverts est une Association de bénévoles à Morlaix qui va à la rencontre de celles et ceux qui en ont besoin : une boutique solidaire pour les familles, des maraudes auprès des personnes qui vivent à la rue, et des évènements ponctuels pour créer du lien.",
       "cta": "Découvrir l’Association",
-      "ctaTarget": "deux-cotes"
+      "ctaTarget": "deux-cotes",
+      "type": "hero"
     },
     {
-      "type": "portes",
       "visible": true,
       "anchor": "tendre-la-main",
       "menu": "Découvrir l’Association",
       "label": "L’Association",
       "title": "Plusieurs façons de *tendre la main*",
+      "afficherDates": false,
       "items": [
         {
           "visible": true,
@@ -109,19 +109,19 @@
           "link": "#agenda",
           "linkLabel": "Voir l’agenda"
         }
-      ]
+      ],
+      "type": "portes"
     },
     {
-      "type": "agenda",
       "visible": true,
       "anchor": "agenda",
       "menu": "Agenda",
       "title": "*Agenda*",
       "intro": "Les événements de l’Association (ciné goûter, fête de l’été, projections…) en bleu, les maraudes en turquoise et les ouvertures de la P’tite Boutik.",
-      "empty": "Pas de rendez-vous annoncé pour le moment. Revenez bientôt, ou écrivez-nous pour être prévenu."
+      "empty": "Pas de rendez-vous annoncé pour le moment. Revenez bientôt, ou écrivez-nous pour être prévenu.",
+      "type": "agenda"
     },
     {
-      "type": "find",
       "visible": false,
       "anchor": "trouver",
       "label": "Nous trouver",
@@ -145,10 +145,10 @@
         }
       ],
       "mapQuery": "2 Rue Jean Monnet, 29600 Morlaix, France",
-      "mapLinkLabel": "Ouvrir l’itinéraire"
+      "mapLinkLabel": "Ouvrir l’itinéraire",
+      "type": "find"
     },
     {
-      "type": "contact",
       "visible": true,
       "anchor": "contact",
       "menu": "Contact",
@@ -163,10 +163,10 @@
       ],
       "success": "Merci, votre message est bien parti.",
       "note": "Nous répondons à tous les messages, sans exception.",
-      "emailText": "Vous préférez l’e-mail ? Écrivez-nous :"
+      "emailText": "Vous préférez l’e-mail ? Écrivez-nous :",
+      "type": "contact"
     },
     {
-      "type": "alpha",
       "visible": false,
       "anchor": "alpha",
       "label": "Parcours Alpha",
@@ -231,7 +231,8 @@
         }
       ],
       "success": "Merci, votre inscription est bien enregistrée. Nous vous recontactons très vite.",
-      "full": "Ce parcours est complet."
+      "full": "Ce parcours est complet.",
+      "type": "alpha"
     }
   ],
   "legal": {
