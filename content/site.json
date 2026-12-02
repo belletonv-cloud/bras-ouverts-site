@@ -11,6 +11,11 @@
         "label": "La P’tite Boutik",
         "url": "/boutik/",
         "apres": "deux-cotes"
+      },
+      {
+        "label": "Nous soutenir",
+        "url": "/soutenir/",
+        "apres": ""
       }
     ],
     "prochains": {
@@ -47,6 +52,11 @@
         "label": "Contact",
         "url": "#contact",
         "icon": "contact"
+      },
+      {
+        "label": "Soutenir",
+        "url": "/soutenir/",
+        "icon": "soutenir"
       }
     ]
   },
@@ -97,7 +107,8 @@
           "bouton": true,
           "link": "#maraudes",
           "linkLabel": "Prochaines maraudes",
-          "dates": "maraude"
+          "dates": "maraude",
+          "anchor": "maraudes"
         },
         {
           "visible": true,
@@ -235,6 +246,41 @@
       "type": "alpha"
     }
   ],
+  "soutenir": {
+    "visible": true,
+    "menu": "Nous soutenir",
+    "label": "Nous soutenir",
+    "title": "Soutenir *Bras Ouverts*",
+    "intro": "Bras Ouverts vit grâce à ses bénévoles et à la générosité de chacun. Votre don aide à faire vivre la P’tite Boutik, les maraudes et les moments partagés à Morlaix.",
+    "ribTitre": "Faire un don par virement",
+    "ribIntro": "Vous pouvez faire un virement, ponctuel ou régulier, sur le compte de l’Association.",
+    "titulaire": "BRAS OUVERTS",
+    "iban": "FR43 3000 2058 3500 0007 0683 F16",
+    "bic": "CRLYFRPPXXX",
+    "banque": "LCL (Le Crédit Lyonnais)",
+    "domiciliation": "RWE MORLAIX",
+    "codeBanque": "30002",
+    "codeGuichet": "05835",
+    "compte": "0000070683F",
+    "cleRib": "16",
+    "libelle": "Indiquez par exemple « Don Bras Ouverts » dans le libellé du virement.",
+    "autresTitre": "D’autres façons de nous aider",
+    "aides": [
+      {
+        "title": "Donner des vêtements",
+        "text": "La P’tite Boutik accueille les vêtements d’enfants, chaussures et articles de puériculture en bon état.",
+        "link": "/boutik/",
+        "linkLabel": "Découvrir la P’tite Boutik"
+      },
+      {
+        "title": "Nous écrire",
+        "text": "Une question sur un don ? Écrivez-nous, nous répondons à tous les messages.",
+        "link": "/#contact",
+        "linkLabel": "Nous écrire"
+      }
+    ],
+    "merci": "Merci pour votre soutien !"
+  },
   "legal": {
     "association": "Bras Ouverts, Association loi 1901",
     "address": "2 rue Jean-Monnet, 29600 Morlaix",
