@@ -293,6 +293,7 @@ body.equipe section { border-top: 0; }
 .ag-desc { white-space: pre-line; }
 .ag-lien { font-weight: 700; justify-self: start; }
 .ag-vide { padding: 22px; background: var(--surface); border-radius: var(--r); border: 1px dashed var(--line); font-weight: 700; }
+.ag-astuce { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; text-align: center; }
 .ag-erreur { border-style: solid; border-color: var(--corail); }
 
 /* Contact : formulaire et coordonnées côte à côte */

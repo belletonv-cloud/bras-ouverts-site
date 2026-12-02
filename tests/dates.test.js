@@ -135,3 +135,11 @@ test("page « Nous soutenir » : RIB avec boutons Copier, lien dans le menu et l
   const { barre } = JSON.parse(readFileSync("dist/menu.json", "utf8"));
   assert.ok(barre.some((b) => b.url === "/soutenir/"));
 });
+
+test("agenda : liste du mois sous le calendrier désactivable (un jour touché montre son détail)", () => {
+  assert.match(readFileSync(".pages.yml", "utf8"), /name: listeMois/);
+  const html = readFileSync("dist/index.html", "utf8");
+  const sans = JSON.parse(readFileSync("content/site.json", "utf8")).blocks.some((b) => b.type === "agenda" && b.listeMois === false);
+  assert.equal(/class="agenda"[^>]*data-liste="jour"/.test(html), sans);
+  assert.match(readFileSync("src/agenda.js", "utf8"), /dataset\.liste === "jour"/);
+});
