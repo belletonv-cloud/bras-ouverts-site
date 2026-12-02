@@ -6,7 +6,7 @@
 // listes « Prochaines dates » des maraudes. Les dates de la boutique viennent de sa propre base.
 import { buildEventList, isoDay, AGENDA_BRAS_OUVERTS, SOURCE_LES_DEUX } from "./agenda-moteur.js";
 import { chargerOuvertures as lireOuvertures } from "./boutik-dates.js";
-import { choisirProchains, maraudesParRegle, maraudesEntre } from "./prochains.js";
+import { choisirProchains, maraudesParRegle, maraudesEntre, lireDecalages } from "./prochains.js";
 // Une seule lecture de la base de la boutique pour toute la page.
 let ouvertures = null;
 const chargerOuvertures = () => (ouvertures ||= lireOuvertures());
@@ -95,14 +95,24 @@ function carteMaraude(date) {
       el("h3", {}, "Maraude de l’Association"),
       el("p", { class: "ag-meta" }, el("span", {}, majuscule(dateLongue(date))))));
 }
-// Dates de maraude : celles saisies dans l'agenda (titre contenant « maraude »), sinon la règle du site
-// (Pages CMS : première maraude + tous les N jours), portée par data-maraude-debut / data-maraude-jours.
-function datesMaraude(evs, bloc, de, a) {
-  const saisies = evs.filter((ev) => genre(ev) === "maraude").map((ev) => ev.date);
+// Dates de maraude : la règle du site (Pages CMS : première maraude + tous les N jours, avec ses décalages),
+// portée par data-maraude-debut / -jours / -decalages, PLUS les maraudes saisies dans l'agenda (titre
+// contenant « maraude »). Les deux s'ajoutent : saisir une maraude exceptionnelle ne fait plus disparaître les autres.
+function unirMaraudes(regle, evs, garder) {
   const vues = new Set();
-  const uniques = saisies.filter((d) => { const k = isoDay(d); return !vues.has(k) && vues.add(k); });
-  if (uniques.length) return uniques.filter((d) => d >= de && d <= a).sort((x, y) => x - y);
-  return maraudesEntre(bloc.dataset.maraudeDebut, bloc.dataset.maraudeJours, de, a);
+  return [...regle, ...evs.filter((ev) => genre(ev) === "maraude").map((ev) => ev.date).filter(garder)]
+    .filter((d) => { const k = isoDay(d); return !vues.has(k) && vues.add(k); })
+    .sort((x, y) => x - y);
+}
+const decalagesDe = (bloc) => lireDecalages(bloc.dataset.maraudeDecalages);
+function datesMaraude(evs, bloc, de, a) {
+  const regle = maraudesEntre(bloc.dataset.maraudeDebut, bloc.dataset.maraudeJours, de, a, decalagesDe(bloc));
+  return unirMaraudes(regle, evs, (d) => d >= de && d <= a);
+}
+// Les n prochaines maraudes (diaporama, liste sous la carte Maraudes).
+function prochainesMaraudes(evs, bloc, n) {
+  const regle = maraudesParRegle(bloc.dataset.maraudeDebut, bloc.dataset.maraudeJours, new Date(), n, decalagesDe(bloc));
+  return unirMaraudes(regle, evs, () => true).slice(0, n);
 }
 
 // Un seul appel au Worker pour toute la page.
@@ -370,10 +380,8 @@ async function remplirProchains(bloc) {
     ? bk.value.dates.map((d) => ({ date: d.date, sorte: "boutik", lien: "/boutik/", lienTxt: "Découvrir la boutique",
       titre: titreOuverture(d), detail: d.horaires || bk.value.plage }))
     : [];
-  // Maraude : la date seulement (ni lieu ni heure). Celles de l'agenda, sinon la règle du site (tous les 15 jours…).
-  let datesMaraude = tous.filter((ev) => genre(ev) === "maraude").map((ev) => ev.date);
-  if (!datesMaraude.length) datesMaraude = maraudesParRegle(bloc.dataset.maraudeDebut, bloc.dataset.maraudeJours);
-  const maraudes = datesMaraude.map((date) => ({ date, sorte: "maraude", lien: "#agenda", lienTxt: "Voir l’agenda", titre: "Maraude de l’Association", detail: "" }));
+  // Maraude : la date seulement (ni lieu ni heure). La règle du site (avec ses décalages) et celles de l'agenda.
+  const maraudes = prochainesMaraudes(tous, bloc, max).map((date) => ({ date, sorte: "maraude", lien: "#agenda", lienTxt: "Voir l’agenda", titre: "Maraude de l’Association", detail: "" }));
   if (evs.status === "rejected") console.error("prochains:", evs.reason?.name || "erreur");
   const choix = choisirProchains({ evenements, boutik, maraudes, max });
   if (!choix.length) {
@@ -401,9 +409,7 @@ async function remplirDates(zone) {
     } else if (zone.dataset.dates === "maraude") {
       // Date seule. Si l'agenda ne répond pas, la règle du site suffit.
       const evs = await chargerEvenements(zone.dataset.api).catch(() => []);
-      const de = aujourdhui();
-      const loin = new Date(de.getFullYear() + 1, de.getMonth(), de.getDate());
-      lignes = datesMaraude(evs, zone, de, loin).slice(0, max).map((d) => [dateJour(d), ""]);
+      lignes = prochainesMaraudes(evs, zone, max).map((d) => [dateJour(d), ""]);
     } else {
       const vus = new Set();
       lignes = (await chargerEvenements(zone.dataset.api))

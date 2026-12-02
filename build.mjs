@@ -49,8 +49,13 @@ const AGENDA_API = "https://eglise-app.belletonv.workers.dev";
 const DATES = { boutik: "Prochaines ouvertures", evenements: "Prochains événements", maraude: "Prochaines maraudes" };
 // Règle des maraudes (Pages CMS → Prochains rendez-vous) : première date + tous les N jours.
 const prRegle = (data.site || {}).prochains || {};
-const maraudeRegle = /^\d{4}-\d{2}-\d{2}$/.test(String(prRegle.maraudeDebut || "")) && Number(prRegle.maraudeJours) > 0
-  ? ` data-maraude-debut="${esc(prRegle.maraudeDebut)}" data-maraude-jours="${Number(prRegle.maraudeJours)}"` : "";
+// Décalages (une maraude déplacée ou annulée) : « prévue>nouvelle », nouvelle vide = annulée.
+const jourIso = (t) => { const j = String(t || "").trim().slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(j) ? j : ""; };
+const maraudeDecalages = list(prRegle.maraudeDecalages)
+  .filter((d) => d && jourIso(d.prevue))
+  .map((d) => `${jourIso(d.prevue)}>${jourIso(d.nouvelle)}`).join(",");
+const maraudeRegle = jourIso(prRegle.maraudeDebut) && Number(prRegle.maraudeJours) > 0
+  ? ` data-maraude-debut="${esc(jourIso(prRegle.maraudeDebut))}" data-maraude-jours="${Number(prRegle.maraudeJours)}"${maraudeDecalages ? ` data-maraude-decalages="${esc(maraudeDecalages)}"` : ""}` : "";
 const prochainesDates = (quoi) => DATES[quoi] ? `<div class="dates" data-dates="${quoi}" data-api="${AGENDA_API}" data-max="3"${quoi === "maraude" ? maraudeRegle : ""}>
         <span class="lab">${DATES[quoi]}</span>
         <ul aria-live="polite"><li class="dt-squelette" aria-label="Chargement des dates"></li><li class="dt-squelette"></li><li class="dt-squelette"></li></ul>
@@ -79,7 +84,7 @@ const renderers = {
         <h3>${emph(i.title)}</h3>
         ${paras(i.text)}
         ${list(i.points).length ? `<ul class="porte-points">${list(i.points).map((x) => `<li>${txt(x)}</li>`).join("")}</ul>` : ""}
-        ${prochainesDates(i.dates)}
+        ${b.afficherDates === false ? "" : prochainesDates(i.dates)}
         ${href && i.bouton !== false ? `<a class="btn" href="${esc(href)}"${ext ? ' rel="noopener"' : ""}>${esc(i.linkLabel || "Découvrir")}${ext ? ' <span aria-hidden="true">↗</span>' : ""}</a>` : ""}
       </article>`;
       }).join("\n      ")}
