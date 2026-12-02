@@ -88,7 +88,7 @@ content:
               - { name: imageBoutik, label: "Image de fond : ouvertures de la P'tite Boutik (facultatif)", type: image }
               - { name: imageMaraude, label: "Image de fond : maraudes (facultatif)", type: image }
           - name: barre
-            label: Boutons du bas de l'écran sur téléphone (5 au plus)
+            label: Boutons du bas de l'écran sur téléphone (6 au plus)
             type: object
             list: true
             fields:
@@ -106,6 +106,7 @@ content:
                     - { value: agenda, label: Calendrier }
                     - { value: carte, label: Repère sur une carte }
                     - { value: contact, label: Enveloppe }
+                    - { value: soutenir, label: Main qui donne (soutenir) }
 
       - name: blocks
         label: Blocs de la page (glisser pour changer l'ordre)
@@ -147,6 +148,7 @@ content:
                     summary: "{fields.title}"
                 fields:
                   - { name: visible, component: visible }
+                  - { name: anchor, label: "Ancre de la carte (ex. maraudes), pour les liens #maraudes", type: string, pattern: { regex: "^[a-z0-9-]*$", message: "Lettres minuscules, chiffres et tirets uniquement." } }
                   - name: style
                     label: Couleur
                     type: select
@@ -330,6 +332,43 @@ content:
                 fields:
                   - { name: label, label: Nom (ex. Facebook), type: string }
                   - { name: url, label: Adresse, type: string }
+
+      - name: soutenir
+        label: Page « Nous soutenir » (/soutenir/)
+        description: "Coordonnées bancaires pour les dons et autres façons d'aider. Le lien du menu et le bouton du bas se règlent dans « Informations générales »."
+        type: object
+        fields:
+          - { name: visible, label: Publier la page, type: boolean, default: true }
+          - { name: menu, label: "Titre de l'onglet (ex. Nous soutenir)", type: string }
+          - { name: label, label: Surtitre, type: string }
+          - { name: title, label: Titre, type: string, description: "Entourez un mot d'astérisques (*mot*) pour le mettre en couleur." }
+          - { name: intro, label: Introduction, type: text }
+          - { name: ribTitre, label: Titre de l'encadré du virement, type: string }
+          - { name: ribIntro, label: Texte de l'encadré du virement, type: text }
+          - { name: titulaire, label: Titulaire du compte, type: string }
+          - { name: iban, label: "IBAN (vide : pas d'encadré virement)", type: string }
+          - { name: bic, label: BIC, type: string }
+          - { name: banque, label: Banque, type: string }
+          - { name: domiciliation, label: Domiciliation, type: string }
+          - { name: codeBanque, label: Code banque, type: string }
+          - { name: codeGuichet, label: Code guichet, type: string }
+          - { name: compte, label: N° de compte, type: string }
+          - { name: cleRib, label: Clé RIB, type: string }
+          - { name: libelle, label: Conseil pour le libellé du virement, type: string }
+          - { name: autresTitre, label: Titre des autres façons d'aider, type: string }
+          - name: aides
+            label: Autres façons d'aider
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{fields.title}"
+            fields:
+              - { name: title, label: Titre, type: string }
+              - { name: text, label: Texte, type: text }
+              - { name: linkLabel, label: Texte du bouton, type: string }
+              - { name: link, label: "Lien du bouton (ex. /boutik/ ou /#contact)", type: string }
+          - { name: merci, label: Phrase de remerciement en bas, type: string }
 
       - name: legal
         label: Mentions légales
