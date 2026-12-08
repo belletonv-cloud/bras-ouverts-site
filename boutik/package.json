@@ -9,7 +9,6 @@
     "build": "vite build",
     "postbuild": "node scripts/racine.js && node scripts/check-dist-size.js && node scripts/check-images.js && node scripts/check-chunks.js",
     "preview": "vite preview",
-    "deploy": "wrangler deploy --compatibility-date 2024-12-19",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug"

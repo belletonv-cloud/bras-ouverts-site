@@ -21,9 +21,8 @@ async function trim(cacheName, max) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    // Sur le domaine de l'association, l'icône est redirigée vers petite-boutik-solidaire.pages.dev (autre
-    // origine, sans en-tête CORS) : avec addAll, son échec faisait échouer toute l'installation, et le
-    // navigateur la retentait à chaque visite. L'icône est donc facultative.
+    // L'icône est facultative : avec addAll, son échec faisait échouer toute l'installation, et le
+    // navigateur la retentait à chaque visite.
     caches.open(SHELL)
       .then((c) => c.add(BASE).then(() => c.add(BASE + 'icons/icon-192.png').catch(() => {})))
       .then(() => self.skipWaiting())

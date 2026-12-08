@@ -1,19 +1,9 @@
 {
   "version": 1,
-  "description": "Fonctions seulement là où elles sont indispensables (quota Cloudflare). Voir README, section Quota.",
+  "description": "Fonctions seulement là où elles sont indispensables (quota Cloudflare). Voir README, section Quota. La boutique (/boutik/) est servie en fichiers statiques ; seul son stockage de photos est une fonction.",
   "include": [
     "/api/*",
-    "/boutik",
-    "/boutik/",
-    "/boutik/index.html",
-    "/boutik/admin",
-    "/boutik/admin/*",
-    "/boutik/galerie",
-    "/boutik/galerie/*",
-    "/boutik/mentions",
-    "/boutik/mentions/*",
-    "/boutik/sw.js",
-    "/boutik/assets/ort*"
+    "/boutik/stockage/*"
   ],
   "exclude": []
 }

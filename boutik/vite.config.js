@@ -2,25 +2,12 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
 
-// Fichiers « assets » (scripts, styles) : chargés directement depuis le site de la boutique, sans passer par le
-// relais de brasouverts.bzh/boutik (chaque fichier relayé compte comme un appel de fonction Cloudflare).
-// Construit par Cloudflare Pages : adresse stable en production (branche main), adresse de l'aperçu sinon.
-// En local : adresses relatives, comme avant.
-const ORIGINE_ASSETS = process.env.CF_PAGES
-  ? (process.env.CF_PAGES_BRANCH === 'main' ? 'https://petite-boutik-solidaire.pages.dev' : (process.env.CF_PAGES_URL || '')).replace(/\/+$/, '')
-  : ''
-
 // https://vite.dev/config/
 export default defineConfig({
-  // Servi sous /boutik/ : voir src/chemin.js et racine/ (fichiers posés à la racine du déploiement)
+  // Servi sous /boutik/ du site Bras Ouverts (même projet Cloudflare Pages, fichiers statiques, sans fonction) :
+  // voir src/chemin.js, racine/ et scripts/racine.js (assemblage dans le dist/ du site)
   base: '/boutik/',
   plugins: [vue()],
-  experimental: {
-    renderBuiltUrl(fichier, { type }) {
-      // Outil de détourage de l'admin (workers, wasm) : même origine que la page, comme avant
-      if (ORIGINE_ASSETS && type === 'asset' && fichier.startsWith('assets/') && !/ort|wasm|onnx/i.test(fichier)) return `${ORIGINE_ASSETS}/boutik/${fichier}`
-    }
-  },
   resolve: {
     conditions: ['onnxruntime-web-use-extern-wasm'],
     alias: {

@@ -15,7 +15,8 @@
 /manifest.webmanifest
   Content-Type: application/manifest+json
   Cache-Control: no-cache
-# Menu commun, lu par la P'tite Boutik (aussi depuis petite-boutik-solidaire.pages.dev).
+# Menu commun, lu par la P'tite Boutik (aussi depuis petite-boutik-solidaire.pages.dev et en local).
 /menu.json
   Access-Control-Allow-Origin: *
   Cache-Control: no-cache
+# Les en-têtes de la P'tite Boutik (/boutik/…) sont ajoutés à la fin par boutik/scripts/racine.js.

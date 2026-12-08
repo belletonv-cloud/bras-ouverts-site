@@ -26,13 +26,15 @@ Site de l’association Bras Ouverts, en deux côtés : la P’tite Boutik Solid
 
 ## La P’tite Boutik sous /boutik/
 
-Sur le même domaine (prévu : `brasouverts.bzh`), `/boutik/…` affiche le site de la P’tite Boutik : `functions/boutik/[[path]].js` relaie chaque requête vers son propre projet Pages (`petite-boutik-solidaire.pages.dev/boutik/…`, dépôt `belletonv-cloud/petite_boutik_solidaire`). La boutique garde donc tout : admin (`/boutik/admin`), agenda des ouvertures, photos, appli installable. Variable facultative `BOUTIK_ORIGIN` pour viser une préversion. Chaque fichier de la boutique compte comme un appel de fonction (100 000 gratuits par jour, très au-delà des besoins).
+La boutique est dans ce dépôt, dossier `boutik/` (application Vue 3 + Vite, données dans sa propre base Firebase `la-petite-boutik`, détails dans `boutik/README.md`). `npm run build` construit le site puis la boutique, qui est copiée dans `dist/boutik/` avec ses en-têtes et réécritures (`boutik/racine/`, ajoutés à la fin de ceux du site par `boutik/scripts/racine.js`). Elle est servie en fichiers statiques, sans fonction ; seul le stockage de ses photos en est une : `functions/boutik/stockage/[[path]].js` (envoi, lecture, suppression, suggestions IA), qui reprend le code de `boutik/worker/src/index.js`.
+
+Les photos envoyées avant le regroupement gardent leur adresse `petite-boutik-storage.belletonv.workers.dev/files/…` : garder ce Worker tant que ces adresses sont en base. Le nouveau stockage lit le même espace KV, donc l'admin peut toujours les supprimer.
 
 **Menu commun** : le build publie `/menu.json` (les liens du menu, adresses absolues). La boutique le lit pour afficher exactement le même menu, avec le même bouton de thème clair/sombre (même mémoire `bras-ouverts-theme`, partagée puisque même domaine). Changer le menu dans Pages CMS le change donc aussi sur la boutique.
 
 Adresses courtes (`public/_redirects`) : `/maraudes`, `/agenda`, `/contact`, `/benevole`, `/petite-boutik`.
 
-Le jour où le domaine est branché sur ce projet (Custom domains) : l’ajouter aussi dans Firebase de la boutique (Authentication → Authorized domains) et dans `ALLOWED_ORIGINS` du Worker photos de la boutique, sinon la connexion et l’envoi de photos depuis `brasouverts.bzh/boutik/admin` échouent.
+Le jour où le domaine est branché sur ce projet (Custom domains) : l’ajouter aussi dans Firebase de la boutique (Authentication → Authorized domains), sinon la connexion à `brasouverts.bzh/boutik/admin` échoue.
 
 ## Agenda
 
@@ -42,13 +44,13 @@ Un texte entre crochets dans le contenu, comme `[à compléter]`, s’affiche en
 
 ## Modifier le contenu (administration)
 
-Comme pour Kap’Itou : https://app.pagescms.org, connexion avec le compte GitHub `belletonv-cloud`, installer l’application Pages CMS sur ce dépôt, puis ajouter les administrateurs dans **Collaborators** (connexion par e-mail, pas besoin de compte GitHub). Raccourci : `/admin` sur le site.
+Comme pour Kap’Itou : https://app.pagescms.org, connexion avec le compte GitHub `vbelleton`, installer l’application Pages CMS sur ce dépôt (`vbelleton/bras-ouverts-asso`), puis ajouter les administrateurs dans **Collaborators** (connexion par e-mail, pas besoin de compte GitHub). Raccourci : `/admin` sur le site.
 
 Pour ouvrir un nouveau Parcours Alpha : bloc « Parcours Alpha et inscription » → « Parcours proposés à l’inscription » → ajouter un parcours avec un identifiant neuf (ex. `alpha-2027-printemps`), son nom et son nombre de places. Décocher « Inscriptions ouvertes » sur l’ancien. Ne pas changer l’identifiant d’un parcours dont les inscriptions ont commencé.
 
 ## Quota Cloudflare
 
-Le compte gratuit a droit à 100 000 appels de fonction par jour, **pour tous ses sites** (église comprise). `public/_routes.json` limite les fonctions à `/api/*` et aux pages de la boutique ; ses autres fichiers (images, scripts) sont redirigés vers `petite-boutik-solidaire.pages.dev` par `_redirects`, sans fonction. Le 14/11/2026, une image en boucle relayée par `/boutik/*` a consommé 186 000 appels et coupé tous les sites du compte jusqu'à minuit UTC. Toute nouvelle fonction doit être ajoutée à `_routes.json` (test : `tests/routes.test.js`).
+Le compte gratuit a droit à 100 000 appels de fonction par jour, **pour tous ses sites** (église comprise). `public/_routes.json` limite les fonctions à `/api/*` et `/boutik/stockage/*` (photos de la boutique) ; tout le reste, boutique comprise, est servi en fichiers statiques, sans fonction. Le 14/11/2026, une image en boucle relayée par une fonction a consommé 186 000 appels et coupé tous les sites du compte jusqu'à minuit UTC. Toute nouvelle fonction doit être ajoutée à `_routes.json` (test : `tests/routes.test.js`).
 
 ## Hébergement (Cloudflare Pages)
 
@@ -60,6 +62,17 @@ Workers & Pages → Create → Pages → Connect to Git → ce dépôt, puis :
 - Branche de production : `main`
 
 Ne pas ajouter de `wrangler.toml` : il remplacerait les réglages du tableau de bord.
+
+Pas de commande de déploiement : Cloudflare installe les dépendances (`npm install`, espace de travail `boutik` compris), lance `npm run build` et publie `dist`.
+
+### Photos de la boutique : liaisons KV et IA
+
+Dans le projet Pages : Settings → Bindings → Add :
+
+- **KV namespace** : nom de la variable `PETITE_BOUTIK_IMAGES`, espace de noms celui de l’ancien Worker `petite-boutik-storage` (identifiant `8814b7a3ca704b5383bd3c817a136785`, voir `boutik/worker/wrangler.jsonc`) ;
+- **Workers AI** : nom de la variable `AI` (suggestions de description dans l’admin).
+
+Variable facultative `ADMIN_EMAILS` (adresses autorisées à envoyer des photos en plus de la collection Firestore `admins`). Redéployer après l’ajout.
 
 ### Base des inscriptions (D1)
 

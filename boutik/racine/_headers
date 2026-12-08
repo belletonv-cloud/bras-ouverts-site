@@ -1,3 +1,4 @@
+# En-têtes de la P'tite Boutik, ajoutés à la fin de dist/_headers par scripts/racine.js.
 /boutik/index.html
   Cache-Control: no-cache, no-store, must-revalidate
 
@@ -23,9 +24,6 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /boutik/sw.js
-  Cache-Control: no-cache, no-store, must-revalidate
-
-/sw.js
   Cache-Control: no-cache, no-store, must-revalidate
 
 /boutik/manifest.webmanifest

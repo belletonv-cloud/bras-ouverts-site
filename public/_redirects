@@ -1,5 +1,5 @@
 # Raccourci vers l administration (Pages CMS)
-/admin https://app.pagescms.org/belletonv-cloud/bras-ouverts-site/main 302
+/admin https://app.pagescms.org/vbelleton/bras-ouverts-asso/main 302
 # Adresses courtes de l'association
 /maraudes /#maraudes 302
 /maraude /#maraudes 302
@@ -9,7 +9,5 @@
 /petite-boutik /boutik/ 301
 /ptite-boutik /boutik/ 301
 /equipe /inscriptions 302
-# Fichiers de la boutique (images, icônes…) : simple redirection vers son propre site, sans fonction.
-# Seules les pages, son service worker et l'outil de détourage de l'admin passent par le relais
-# (functions/boutik/[[path]].js), voir public/_routes.json. Garder cette règle EN DERNIER.
-/boutik/* https://petite-boutik-solidaire.pages.dev/boutik/:splat 302
+# Les règles de la P'tite Boutik (/boutik/…) sont ajoutées à la fin par boutik/scripts/racine.js
+# (source : boutik/racine/_redirects).

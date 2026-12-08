@@ -40,7 +40,7 @@
       <header class="admin-header">
         <h1>🛍️ Admin — La P'tite Boutik</h1>
         <div class="admin-header-right">
-          <a href="https://petite-boutik-solidaire.pages.dev/boutik/" target="_blank" rel="noopener" class="btn-preview-site">🌐 Voir le site</a>
+          <a :href="SITE_EN_LIGNE + BASE" target="_blank" rel="noopener" class="btn-preview-site">🌐 Voir le site</a>
           <button class="btn-preview-toggle" @click="showPreview = !showPreview" :title="showPreview ? 'Fermer l\'aperçu' : 'Ouvrir l\'aperçu'">
             {{ showPreview ? '✕ Fermer aperçu' : '👁 Aperçu' }}
           </button>
@@ -780,7 +780,16 @@ import { signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged, getRe
 import {
   collection, doc, getDocs, getDoc, addDoc, deleteDoc, setDoc, updateDoc, onSnapshot, query, orderBy
 } from 'firebase/firestore'
-const STORAGE_WORKER = 'https://petite-boutik-storage.belletonv.workers.dev'
+// Photos : stockées par le site lui-même (/boutik/stockage, fonction du projet Cloudflare Bras Ouverts, même
+// origine que l'admin). En local (vite) ou sur l'ancienne adresse de la boutique, il n'y a pas de fonction :
+// on passe par l'ancien Worker, qui partage le même espace KV tant qu'il existe.
+const ANCIEN_WORKER = 'https://petite-boutik-storage.belletonv.workers.dev'
+const HORS_SITE = /(^|\.)petite-boutik-solidaire\.pages\.dev$|^localhost$|^127\./.test(window.location.hostname)
+const STORAGE_WORKER = HORS_SITE ? ANCIEN_WORKER : window.location.origin + '/boutik/stockage'
+// Adresse en ligne du site (bouton « Voir le site », aperçu)
+const SITE_EN_LIGNE = HORS_SITE ? 'https://bras-ouverts.pages.dev' : window.location.origin
+// Photo hébergée par le stockage de la boutique (ancienne adresse du Worker ou nouvelle du site)
+const estPhotoStockee = (url) => typeof url === 'string' && (url.startsWith(ANCIEN_WORKER + '/files/') || /^https?:\/\/[^/]+\/boutik\/stockage\/files\//.test(url))
 
 // Jeton de connexion de l'admin, exigé par le Worker pour toute écriture
 async function authHeaders() {
@@ -822,7 +831,7 @@ const showPreview = ref(false)
 const previewMode = ref('deployed')
 const previewTs = ref(0)
 const previewSrc = computed(() => {
-  const base = (previewMode.value === 'local' ? 'http://localhost:5173' : 'https://petite-boutik-solidaire.pages.dev') + BASE
+  const base = (previewMode.value === 'local' ? 'http://localhost:5173' : SITE_EN_LIGNE) + BASE
   return base + '?t=' + previewTs.value
 })
 const refreshPreview = () => { previewTs.value = Date.now() }
@@ -1291,7 +1300,7 @@ const drawerDelete = async () => {
 }
 
 // Suggestions IA
-const WORKER_URL = 'https://petite-boutik-storage.belletonv.workers.dev'
+const WORKER_URL = STORAGE_WORKER
 const suggestLoading = ref(false)
 const suggestError = ref('')
 const suggestFor = async () => {
@@ -1355,7 +1364,7 @@ const onTagSave = async (photo) => {
 // laissée telle quelle. Les fichiers sont traités un par un (environ trois demandes au Worker par photo, une seule fois).
 const allegement = ref({ enCours: false, message: '' })
 async function allegerUnFichier(url) {
-  if (!url || !url.startsWith(STORAGE_WORKER + '/files/')) return null
+  if (!estPhotoStockee(url)) return null
   const res = await fetch(url, { signal: AbortSignal.timeout(60000) })
   if (!res.ok) throw new Error(`lecture impossible (${res.status})`)
   const blob = await res.blob()
@@ -1754,7 +1763,7 @@ function authErrorMessage(e) {
     return 'Popup bloquée par votre navigateur. Autorisez les popups pour ce site dans les réglages.'
   }
   if (code === 'auth/unauthorized-domain') {
-    return `Cette adresse (${window.location.hostname}) n'est pas encore autorisée pour la connexion Google. Ouvrez l'admin depuis https://petite-boutik-solidaire.pages.dev/boutik/admin, ou ajoutez ce domaine dans Firebase (Authentication → Paramètres → Domaines autorisés).`
+    return `Cette adresse (${window.location.hostname}) n'est pas encore autorisée pour la connexion Google. Ouvrez l'admin depuis https://bras-ouverts.pages.dev/boutik/admin, ou ajoutez ce domaine dans Firebase (Authentication → Paramètres → Domaines autorisés).`
   }
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
     return 'Connexion annulée.'
@@ -1803,7 +1812,7 @@ const logout = () => signOut(auth)
 // « Demander l'accès » : la demande part par le site Bras Ouverts (/api/demande-acces), qui vérifie
 // l'identité Google et prévient l'Association par e-mail. Personne n'est ajouté automatiquement.
 const demande = ref({ enCours: false, envoyee: false, message: '' })
-const URL_DEMANDE = /(^|\.)petite-boutik-solidaire\.pages\.dev$|^localhost$|^127\./.test(window.location.hostname)
+const URL_DEMANDE = HORS_SITE
   ? 'https://bras-ouverts.pages.dev/api/demande-acces'
   : '/api/demande-acces'
 const demanderAcces = async () => {

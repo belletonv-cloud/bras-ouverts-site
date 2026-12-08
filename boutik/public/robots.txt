@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /boutik/admin
 
-Sitemap: https://petite-boutik-solidaire.pages.dev/boutik/sitemap.xml
+Sitemap: https://bras-ouverts.pages.dev/boutik/sitemap.xml
