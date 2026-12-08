@@ -44,7 +44,7 @@ Un texte entre crochets dans le contenu, comme `[à compléter]`, s’affiche en
 
 ## Modifier le contenu (administration)
 
-Comme pour Kap’Itou : https://app.pagescms.org, connexion avec le compte GitHub `vbelleton`, installer l’application Pages CMS sur ce dépôt (`vbelleton/bras-ouverts-asso`), puis ajouter les administrateurs dans **Collaborators** (connexion par e-mail, pas besoin de compte GitHub). Raccourci : `/admin` sur le site.
+Comme pour Kap’Itou : https://app.pagescms.org, connexion avec le compte GitHub `belletonv-cloud`, installer l’application Pages CMS sur ce dépôt (`belletonv-cloud/bras-ouverts-site`), puis ajouter les administrateurs dans **Collaborators** (connexion par e-mail, pas besoin de compte GitHub). Raccourci : `/admin` sur le site.
 
 Pour ouvrir un nouveau Parcours Alpha : bloc « Parcours Alpha et inscription » → « Parcours proposés à l’inscription » → ajouter un parcours avec un identifiant neuf (ex. `alpha-2027-printemps`), son nom et son nombre de places. Décocher « Inscriptions ouvertes » sur l’ancien. Ne pas changer l’identifiant d’un parcours dont les inscriptions ont commencé.
 

@@ -21,7 +21,7 @@ Données Firestore : `config/*` (horaires, textes, actualité, blocs, galeries),
 
 ## Hébergement
 
-La boutique fait partie du dépôt du site Bras Ouverts (`vbelleton/bras-ouverts-asso`) et du même projet Cloudflare Pages : voir le `README.md` à la racine. `npm run build` (à la racine) construit le site puis la boutique, servie sous `/boutik/`.
+La boutique fait partie du dépôt du site Bras Ouverts (`belletonv-cloud/bras-ouverts-site`) et du même projet Cloudflare Pages : voir le `README.md` à la racine. `npm run build` (à la racine) construit le site puis la boutique, servie sous `/boutik/`.
 
 - **Photos et suggestions IA** : `functions/boutik/stockage/[[path]].js` (racine du dépôt) sert le code de `worker/src/index.js` sous `/boutik/stockage/…`, avec les liaisons du projet Pages `PETITE_BOUTIK_IMAGES` (KV) et `AI` (Workers AI). Le dossier `worker/` peut encore être déployé seul comme Worker (`cd worker && npx wrangler deploy`) : les anciennes photos ont l'adresse `petite-boutik-storage.belletonv.workers.dev`.
 - **Règles Firestore** : elles ne sont pas déployées automatiquement. Après une modification de `firestore.rules`, copiez son contenu dans la console Firebase (Firestore Database → Règles → Publier).
