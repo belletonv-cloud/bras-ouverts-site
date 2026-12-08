@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // set --vh for mobile vh units
+      window.__defineViewportHeight = function(){
+        var t = window.innerHeight;
+        document.documentElement.style.setProperty('--vh', t + 'px');
+      };
+
+      // If the device supports touch, enforce a maximum-scale to avoid accidental pinch/double-tap zoom.
+      // This makes the UI more stable on mobile orientation changes. We only apply it on touch devices.
+      function enforceMobileViewportZoom() {
+        try {
+          var isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0;
+          var meta = document.querySelector('meta[name="viewport"]');
+          if (!meta) return;
+          var base = 'width=device-width, initial-scale=1.0, viewport-fit=cover';
+          if (isTouch) {
+            // Prevent pinch/double-tap zoom which often breaks layout on orientation change
+            meta.setAttribute('content', base + ', maximum-scale=1.0, user-scalable=0');
+          } else {
+            meta.setAttribute('content', base);
+          }
+        } catch (e) { /* ignore */ }
+      }
+
+      window.addEventListener('resize', function(){ window.__defineViewportHeight(); enforceMobileViewportZoom(); });
+      window.addEventListener('orientationchange', function(){
+        setTimeout(function(){ window.__defineViewportHeight(); enforceMobileViewportZoom(); }, 120);
+      });
+      // initial run
+      window.__defineViewportHeight();
+      enforceMobileViewportZoom();
+    </script>
+    <meta name="color-scheme" content="light only" />
+    <meta name="theme-color" content="#f6efe3" />
+    <script>
+      // Thème du site public, partagé avec le site Bras Ouverts (même clé « bras-ouverts-theme ») :
+      // posé avant l'affichage pour éviter un flash. L'admin reste toujours en clair.
+      (function () {
+        if (/\/admin(\/|$)/.test(location.pathname)) return;
+        var root = document.documentElement;
+        root.classList.add('site');
+        try { var t = localStorage.getItem('bras-ouverts-theme'); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+        document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'light dark');
+        var sombre = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (sombre) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#131a22');
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;0,6..12,800;1,6..12,400&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&display=swap" />
+    <title>La P'tite Boutik Solidaire — Vêtements enfants &amp; puériculture à Morlaix</title>
+    <meta name="description" content="Vêtements enfants 0-10 ans, chaussures et puériculture de seconde main, à Morlaix. Ouvert les 1ers et 3es mercredis et samedis, 10h-17h30." />
+    <link rel="canonical" href="https://petite-boutik-solidaire.pages.dev/boutik/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="La P'tite Boutik Solidaire — Vêtements enfants à Morlaix" />
+    <meta property="og:description" content="Vêtements enfants, chaussures et puériculture de seconde main à Morlaix. Association Bras Ouverts de Morlaix." />
+    <meta property="og:url" content="https://petite-boutik-solidaire.pages.dev/boutik/" />
+    <meta property="og:image" content="https://petite-boutik-solidaire.pages.dev/boutik/og-image.png" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="La P'tite Boutik Solidaire" />
+    <meta property="og:image:alt" content="Logo de La P'tite Boutik Solidaire" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="P'tite Boutik" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="robots" content="index, follow" />
+    <!-- Fiche « commerce local » pour Google. Les dates d'ouverture précises
+         (y compris fermetures et ouvertures exceptionnelles) sont ajoutées par
+         src/composables/useLocalBusinessJsonLd.js une fois le calendrier chargé. -->
+    <script type="application/ld+json" id="ld-business">
+    {
+      "@context": "https://schema.org",
+      "@type": "Store",
+      "name": "La P'tite Boutik Solidaire",
+      "description": "Vêtements enfants 0-10 ans, chaussures et puériculture de seconde main. Association Bras Ouverts de Morlaix.",
+      "url": "https://petite-boutik-solidaire.pages.dev/boutik/",
+      "image": "https://petite-boutik-solidaire.pages.dev/boutik/og-image.png",
+      "telephone": "+33620705496",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "2 rue Jean-Monnet",
+        "postalCode": "29600",
+        "addressLocality": "Morlaix",
+        "addressCountry": "FR"
+      },
+      "parentOrganization": { "@type": "Organization", "name": "Association Bras Ouverts de Morlaix" }
+    }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

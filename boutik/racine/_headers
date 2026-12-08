@@ -1,0 +1,33 @@
+/boutik/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/boutik/
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/boutik/galerie*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/boutik/mentions*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/boutik/admin
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/boutik/admin/*
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/boutik/assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+
+/boutik/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/boutik/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache

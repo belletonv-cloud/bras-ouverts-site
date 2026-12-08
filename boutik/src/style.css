@@ -1,0 +1,199 @@
+/* Palette de couleurs cohérente */
+:root {
+  color-scheme: light only;
+  --vh: 1vh;
+  /* Identité commune avec le site Bras Ouverts (bleu marine, turquoise, corail sur fond sable),
+     polices Fraunces (titres) et Nunito Sans (texte). */
+  --bg: #f6efe3;            /* sable doux */
+  --surface: #ffffff;
+  --ink: #1f2a3a;           /* bleu marine du logo Bras Ouverts */
+  --muted: #546071;
+  --line: #e0dbd1;
+  --accent: #0e7670;        /* turquoise assombri : contraste AA sur sable et blanc */
+  --accent-ink: #ffffff;    /* texte sur fond --accent */
+  --nuit: #1f2a3a;          /* fonds bleu nuit (pied de page, encart horaires), texte blanc dessus */
+  --corail: #b8432c;        /* couleur de la P'tite Boutik sur le site Bras Ouverts */
+  --corail-doux: #ffe6db;
+  --lagon-doux: #d4f1ec;
+  --vif: #2cc7ba;           /* aplats vifs (boutons, pastilles de date…) : texte bleu nuit dessus, contraste ≥ 7:1 */
+  --vif-ink: #10222b;
+  --vif-corail: #ff8f78;
+  --vif-bleu: #9fc0f4;      /* pastille bleue de la barre du bas (texte bleu nuit dessus) */
+  --halo-lagon: #b9e9e3;    /* dégradés d'ambiance seulement (jamais derrière du texte seul) */
+  --halo-corail: #ffd2c0;
+  --soft: #e6efec;
+  --display: "Fraunces", Georgia, serif;
+  --body: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --r: 16px;
+
+  /* Couleurs de la marque (logo) : décor uniquement (bordures, fonds sans texte) */
+  --brand-teal: #1BA9A8;
+  --brand-coral: #E95E5E;
+  /* Anciens noms, repris par l'admin et les composants : alignés sur l'identité Bras Ouverts
+     (contraste d'au moins 4,5:1 sur blanc et sable, RGAA 3.2) */
+  --primary-teal: #0e7670;
+  --primary-teal-dark: #0a5c57;
+  --primary-coral: #b8432c;
+  --primary-coral-light: #c24a33;
+  --secondary-beige: #e0dbd1;
+  --secondary-brown: #8B6F47;
+  --secondary-cream: #fffaf3;
+  --text-dark: #1f2a3a;
+  --text-gray: #546071;
+  --text-light: #5f6a7a;
+  --bg-light: #f6efe3;
+  --gradient-warm: linear-gradient(135deg, #E95E5E 0%, #F5E6D3 100%);
+  --gradient-cool: linear-gradient(135deg, #1BA9A8 0%, #E95E5E 100%);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--body);
+  font-size: 17px;
+  color: var(--ink);
+  background-color: var(--bg);
+  line-height: 1.65;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Thème sombre du site public (html.site, posé par index.html), mêmes couleurs que le site Bras Ouverts.
+   L'admin n'a pas la classe « site » : il reste toujours en clair. */
+@media (prefers-color-scheme: dark) {
+  html.site:not([data-theme="light"]) {
+    --bg: #131a22; --surface: #1c2631; --ink: #eef2f5; --muted: #a9b5c2; --line: #2b3745;
+    --accent: #45d0c2; --accent-ink: #131a22; --nuit: #0c1117; --soft: #1a2a30; --corail: #ff9076; --corail-doux: #3a2523; --lagon-doux: #17312f; --halo-lagon: #17312f; --halo-corail: #3a2523; --vif: #45d0c2; --vif-ink: #131a22; --vif-corail: #ff9076; --vif-bleu: #8db4f2;
+    --primary-teal: #45d0c2; --primary-teal-dark: #33b3a6; --primary-coral: #ff9076; --primary-coral-light: #ffa68f;
+    --secondary-beige: #2b3745; --secondary-cream: #1c2631; --text-dark: #eef2f5; --text-gray: #a9b5c2; --text-light: #a9b5c2; --bg-light: #131a22;
+    color-scheme: dark;
+  }
+}
+html.site[data-theme="dark"] {
+  --bg: #131a22; --surface: #1c2631; --ink: #eef2f5; --muted: #a9b5c2; --line: #2b3745;
+  --accent: #45d0c2; --accent-ink: #131a22; --nuit: #0c1117; --soft: #1a2a30; --corail: #ff9076; --corail-doux: #3a2523; --lagon-doux: #17312f; --halo-lagon: #17312f; --halo-corail: #3a2523; --vif: #45d0c2; --vif-ink: #131a22; --vif-corail: #ff9076; --vif-bleu: #8db4f2;
+  --primary-teal: #45d0c2; --primary-teal-dark: #33b3a6; --primary-coral: #ff9076; --primary-coral-light: #ffa68f;
+  --secondary-beige: #2b3745; --secondary-cream: #1c2631; --text-dark: #eef2f5; --text-gray: #a9b5c2; --text-light: #a9b5c2; --bg-light: #131a22;
+  color-scheme: dark;
+}
+html.site[data-theme="light"] { color-scheme: light; }
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+}
+
+/* Surtitre des rubriques, comme sur le site Bras Ouverts (texte posé par App.vue : data-lab) */
+#contenu > [data-lab]::before {
+  content: attr(data-lab);
+  display: block;
+  margin-bottom: 12px;
+  font-family: var(--body);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--corail);
+  text-align: left;
+}
+
+/* Bouton « pilule » commun */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--vif);
+  color: var(--vif-ink);
+  font: inherit;
+  font-weight: 700;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { filter: brightness(1.08); text-decoration: none; }
+.btn-corail { background: var(--vif-corail); color: var(--vif-ink); }
+.btn-clair { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+
+a {
+  color: var(--primary-teal);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Ancres sous l’en-tête collant (menu commun + ligne des rubriques) */
+#hero, #about, #boutique-gallery, #collection, #carousel,
+#association, #calendrier, #horaires, #engagement, #contact, #social {
+  scroll-margin-top: 100px;
+}
+
+/* Pas de content-visibility: auto ici : la hauteur des rubriques changeait pendant le défilement
+   (la page « sautait » et les liens du menu s'arrêtaient avant la bonne rubrique). */
+#association, #engagement, #contact, #social {
+  contain-intrinsic-size: 400px;
+}
+
+/* Accessibilité : lien d'évitement, focus visible, animations réduites */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 10000;
+  background: var(--primary-teal-dark);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.skip-link:focus { top: 8px; }
+#contenu:focus { outline: none; }
+
+:focus-visible {
+  outline: 3px solid var(--primary-teal-dark);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* « Journée portes ouvertes » toujours en gras (src/portesOuvertes.js) */
+.po { font-weight: 900; }
