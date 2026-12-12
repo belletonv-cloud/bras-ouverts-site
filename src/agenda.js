@@ -367,7 +367,8 @@ function diaporama(bloc, cartes) {
   points.forEach((p, k) => p.addEventListener("click", () => { montrer(k); relancer(); }));
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const arreter = () => { clearInterval(minuterie); minuterie = null; };
-  const relancer = () => { arreter(); if (!calme && items.length > 1) minuterie = setInterval(() => montrer(i + 1), 6000); };
+  let toucher = false;
+  const relancer = () => { arreter(); if (!calme && !toucher && items.length > 1) minuterie = setInterval(() => montrer(i + 1), 6000); };
   if (nav && items.length > 1) {
     const prec = el("button", { type: "button", class: "pr-fleche", "aria-label": "Rendez-vous précédent" }, "‹");
     const suiv = el("button", { type: "button", class: "pr-fleche", "aria-label": "Rendez-vous suivant" }, "›");
@@ -384,7 +385,8 @@ function diaporama(bloc, cartes) {
   document.addEventListener("visibilitychange", () => (document.hidden ? arreter() : relancer()));
   // Glisser du doigt sur téléphone.
   let x0 = null;
-  ul.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  // Dès qu'on touche le diaporama, il ne défile plus tout seul (le temps de lire, pas de bouton pause sur téléphone).
+  ul.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; toucher = true; arreter(); }, { passive: true });
   ul.addEventListener("touchend", (e) => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0; x0 = null;
