@@ -6,7 +6,7 @@
 // listes « Prochaines dates » des maraudes. Les dates de la boutique viennent de sa propre base.
 import { buildEventList, isoDay, AGENDA_BRAS_OUVERTS, SOURCE_LES_DEUX } from "./agenda-moteur.js";
 import { chargerOuvertures as lireOuvertures } from "./boutik-dates.js";
-import { choisirProchains, maraudesParRegle, maraudesEntre, lireDecalages } from "./prochains.js";
+import { choisirProchains, maraudesParRegle, maraudesEntre, lireDecalages, lireMentions } from "./prochains.js";
 import { avecMemoire } from "./cache-lecture.js";
 // Une seule lecture de la base de la boutique pour toute la page.
 let ouvertures = null;
@@ -101,15 +101,18 @@ function carte(ev) {
 }
 
 // Maraude : la date seulement, jamais le lieu ni l'heure (l'association ne dit pas où passe l'équipe).
-function carteMaraude(date) {
+// Mention facultative (Pages CMS, ex. « Spéciale fêtes ») ajoutée au titre.
+function carteMaraude(date, mention = "") {
   return el("li", { class: "ag-item ag-maraude" },
     el("div", { class: "ag-date", "aria-hidden": "true" },
       el("span", { class: "ag-jour" }, jour(date)),
       el("span", { class: "ag-mois" }, moisCourt(date))),
     el("div", { class: "ag-corps" },
-      el("h3", {}, "Maraude de l’Association"),
+      el("h3", {}, mention ? `Maraude de l’Association · ${mention}` : "Maraude de l’Association"),
       el("p", { class: "ag-meta" }, el("span", {}, majuscule(dateLongue(date))))));
 }
+// Mention d'une maraude à cette date (« » s'il n'y en a pas).
+const mentionDe = (bloc, d) => lireMentions(bloc.dataset.maraudeMentions).get(isoDay(d)) || "";
 // Dates de maraude : la règle du site (Pages CMS : première maraude + tous les N jours, avec ses décalages),
 // portée par data-maraude-debut / -jours / -decalages, PLUS les maraudes saisies dans l'agenda (titre
 // contenant « maraude »). Les deux s'ajoutent : saisir une maraude exceptionnelle ne fait plus disparaître les autres.
@@ -189,7 +192,8 @@ async function remplir(bloc) {
   const evsListe = evs.status === "fulfilled" ? evs.value : [];
   // Maraudes : 12 mois en arrière, 3 mois en avant (même si l'agenda n'a pas pu être chargé, la règle suffit).
   for (const d of datesMaraude(evsListe, bloc, new Date(auj0.getFullYear() - 1, auj0.getMonth(), 1), new Date(auj0.getFullYear(), auj0.getMonth() + 3, 0))) {
-    items.push({ date: d, fin: d, sorte: "maraude", titre: "Maraude", carte: () => carteMaraude(d) });
+    const mention = mentionDe(bloc, d);
+    items.push({ date: d, fin: d, sorte: "maraude", titre: mention ? `Maraude · ${mention}` : "Maraude", carte: () => carteMaraude(d, mention) });
   }
   if (evs.status === "fulfilled") {
     for (const ev of evs.value) {
@@ -413,7 +417,7 @@ async function remplirProchains(bloc) {
       titre: titreOuverture(d), detail: d.horaires || bk.value.plage }))
     : [];
   // Maraude : la date seulement (ni lieu ni heure). La règle du site (avec ses décalages) et celles de l'agenda.
-  const maraudes = prochainesMaraudes(tous, bloc, max).map((date) => ({ date, sorte: "maraude", lien: "#agenda", lienTxt: "Voir l’agenda", titre: "Maraude de l’Association", detail: "" }));
+  const maraudes = prochainesMaraudes(tous, bloc, max).map((date) => ({ date, sorte: "maraude", lien: "#agenda", lienTxt: "Voir l’agenda", titre: "Maraude de l’Association", detail: mentionDe(bloc, date) }));
   if (evs.status === "rejected") console.error("prochains:", evs.reason?.name || "erreur");
   const choix = choisirProchains({ evenements, boutik, maraudes, max });
   if (!choix.length) {
@@ -441,7 +445,7 @@ async function remplirDates(zone) {
     } else if (zone.dataset.dates === "maraude") {
       // Date seule. Si l'agenda ne répond pas, la règle du site suffit.
       const evs = await chargerEvenements(zone.dataset.api).catch(() => []);
-      lignes = prochainesMaraudes(evs, zone, max).map((d) => [dateJour(d), ""]);
+      lignes = prochainesMaraudes(evs, zone, max).map((d) => [dateJour(d), mentionDe(zone, d)]);
     } else {
       const vus = new Set();
       lignes = (await chargerEvenements(zone.dataset.api))
