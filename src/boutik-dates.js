@@ -75,6 +75,17 @@ export function ouvertures({ regles = REGLES_DEFAUT, fermetures = [], extras = [
   return [...parIso.entries()].filter(([iso]) => !fermees.has(iso)).map(([, d]) => d).sort((a, b) => a.date - b.date);
 }
 
+// Horaires saisis à la main dans l'admin de la boutique (« 10h - 18h », « 14h-17h ») : tiret long et
+// espaces insécables. Chrome coupe quand même après un tiret : à l'affichage, gras() (src/agenda.js) met
+// en plus la plage dans un <span class="insec"> qui ne se coupe pas.
+const NBSP = "\u00a0";
+export function plageLisible(texte) {
+  return String(texte || "").trim()
+    .replace(/(\d)[ \t]+h\b/gi, `$1${NBSP}h`)
+    .replace(/(\d\u00a0?h)[ \t]+(?=\d)/gi, `$1${NBSP}`)
+    .replace(/(\d(?:\u00a0?h)?)[ \t]*[-–—][ \t]*(?=\d)/gi, `$1${NBSP}–${NBSP}`);
+}
+
 async function lire(chemin) {
   const res = await fetch(`${BASE}/${chemin}${chemin.includes("?") ? "&" : "?"}key=${CLE}`, { signal: AbortSignal.timeout(DELAI_MS) });
   if (res.status === 404) return null; // document absent : valeurs par défaut

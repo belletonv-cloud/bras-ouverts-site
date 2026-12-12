@@ -287,7 +287,7 @@ const navDe = (versAccueil, courant) => menuLiens.map((l) => {
 }).join("\n      ");
 const entete = (versAccueil, courant) => `<header class="top">
   <div class="wrap">
-    <a class="logo" href="${versAccueil ? "/" : `#${esc(home)}`}"><img class="logo-clair" src="/logo.png" alt="${esc(s.name || '')}" width="545" height="160"><img class="logo-sombre" src="/logo-blanc.png" alt="" aria-hidden="true" width="545" height="160"></a>
+    <a class="logo" href="${versAccueil ? "/" : `#${esc(home)}`}"><img class="logo-clair" src="/logo-entete.png" alt="${esc(s.name || '')}" width="320" height="94"><img class="logo-sombre" src="/logo-entete-blanc.png" alt="" aria-hidden="true" width="320" height="94"></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal">
       <span class="menu-ico" aria-hidden="true"><span></span><span></span><span></span></span><span class="menu-txt">Menu</span>
     </button>
@@ -337,7 +337,7 @@ ${s.url ? `<link rel="canonical" href="${esc(String(s.url).replace(/\/+$/, ""))}
 <meta name="theme-color" content="#f6efe3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131a22" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="${esc(s.name || "Bras Ouverts")}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,700;1,6..12,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,700;1,6..12,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
 <link rel="stylesheet" href="/style.css">
 <script>${readFileSync("src/theme.js", "utf8").trim()}</script>
 <script src="/forms.js" defer></script>
@@ -385,7 +385,7 @@ ${BASE ? `<link rel="canonical" href="${esc(BASE)}/soutenir/">\n<meta property="
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#f6efe3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131a22" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,700;1,6..12,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,700;1,6..12,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
 <link rel="stylesheet" href="/style.css">
 <script>${readFileSync("src/theme.js", "utf8").trim()}</script>
 <script src="/copier.js" defer></script>
@@ -443,14 +443,14 @@ const equipePage = `<!doctype html>
 <meta name="robots" content="noindex, nofollow">
 <title>Espace équipe · ${esc(s.name)}</title>
 <link rel="icon" href="${esc(faviconUrl)}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,700;1,6..12,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,700;1,6..12,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
 <link rel="stylesheet" href="/style.css">
 <script>${readFileSync("src/theme.js", "utf8").trim()}</script>
 <script src="/inscriptions.js" defer></script>
 </head>
 <body class="equipe">
 <header class="top"><div class="wrap">
-  <a class="logo" href="/"><img class="logo-clair" src="/logo.png" alt="${esc(s.name || "")}" width="545" height="160"><img class="logo-sombre" src="/logo-blanc.png" alt="" aria-hidden="true" width="545" height="160"></a>
+  <a class="logo" href="/"><img class="logo-clair" src="/logo-entete.png" alt="${esc(s.name || "")}" width="320" height="94"><img class="logo-sombre" src="/logo-entete-blanc.png" alt="" aria-hidden="true" width="320" height="94"></a>
   <span class="equipe-titre">Espace équipe</span>
 </div></header>
 <main><section><div class="wrap" id="app"><p>Chargement…</p></div></section></main>

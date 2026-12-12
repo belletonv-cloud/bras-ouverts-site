@@ -161,3 +161,15 @@ test("maraudes : une mention (ex. « Spéciale fêtes ») accompagne la date, sa
   const yml = readFileSync(".pages.yml", "utf8");
   assert.match(yml, /name: mention, label: "Mention/);
 });
+
+test("plage d'horaires de la boutique : tiret long et espaces insécables, jamais coupée", async () => {
+  const { plageLisible } = await import("../src/boutik-dates.js");
+  const n = "\u00a0", t = "–";
+  assert.equal(plageLisible("10h - 18h"), `10h${n}${t}${n}18h`);
+  assert.equal(plageLisible("14h-17h"), `14h${n}${t}${n}17h`);
+  assert.equal(plageLisible("10h00 – 17h30"), `10h00${n}${t}${n}17h30`);
+  assert.equal(plageLisible("10 h 30 - 12 h"), `10${n}h${n}30${n}${t}${n}12${n}h`);
+  assert.equal(plageLisible("Matin et après-midi"), "Matin et après-midi");
+  assert.equal(plageLisible(""), "");
+  assert.equal(plageLisible(undefined), "");
+});
