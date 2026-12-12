@@ -22,6 +22,18 @@ export function lireDecalages(texte) {
   }
   return liste;
 }
+// Mentions des maraudes (Pages CMS, ex. « Spéciale fêtes ») : JSON { "AAAA-MM-JJ": "texte" } porté par
+// data-maraude-mentions. Illisible ou absent : aucune mention, la maraude s'affiche comme d'habitude.
+export function lireMentions(texte) {
+  const mentions = new Map();
+  let brut;
+  try { brut = JSON.parse(texte || "{}"); } catch { return mentions; }
+  if (!brut || typeof brut !== "object") return mentions;
+  for (const [jour, m] of Object.entries(brut)) {
+    if (ISO.test(jour) && typeof m === "string" && m.trim()) mentions.set(jour, m.trim());
+  }
+  return mentions;
+}
 // Applique les décalages à des dates de la règle (sans doublon, triées). Une nouvelle date n'est ajoutée
 // que si la maraude prévue fait partie de la liste, pour ne pas faire apparaître une maraude d'une autre période.
 export function appliquerDecalages(dates, decalages = []) {

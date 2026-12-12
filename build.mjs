@@ -51,11 +51,18 @@ const DATES = { boutik: "Prochaines ouvertures", evenements: "Prochains événem
 const prRegle = (data.site || {}).prochains || {};
 // Décalages (une maraude déplacée ou annulée) : « prévue>nouvelle », nouvelle vide = annulée.
 const jourIso = (t) => { const j = String(t || "").trim().slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(j) ? j : ""; };
-const maraudeDecalages = list(prRegle.maraudeDecalages)
-  .filter((d) => d && jourIso(d.prevue))
-  .map((d) => `${jourIso(d.prevue)}>${jourIso(d.nouvelle)}`).join(",");
+// Une ligne avec une mention (ex. « Spéciale fêtes ») et sans nouvelle date garde la maraude à sa date :
+// on n'annule pas une maraude qu'on vient d'annoncer comme particulière.
+const lignesDecalage = list(prRegle.maraudeDecalages).filter((d) => d && jourIso(d.prevue)).map((d) => {
+  const mention = String(d.mention || "").trim().slice(0, 80);
+  return { prevue: jourIso(d.prevue), nouvelle: jourIso(d.nouvelle) || (mention ? jourIso(d.prevue) : ""), mention };
+});
+const maraudeDecalages = lignesDecalage.filter((d) => d.nouvelle !== d.prevue).map((d) => `${d.prevue}>${d.nouvelle}`).join(",");
+// Mentions par date effective de la maraude (JSON, lu par lireMentions dans src/prochains.js).
+const mentionsMaraude = Object.fromEntries(lignesDecalage.filter((d) => d.mention && d.nouvelle).map((d) => [d.nouvelle, d.mention]));
+const maraudeMentions = Object.keys(mentionsMaraude).length ? ` data-maraude-mentions="${esc(JSON.stringify(mentionsMaraude))}"` : "";
 const maraudeRegle = jourIso(prRegle.maraudeDebut) && Number(prRegle.maraudeJours) > 0
-  ? ` data-maraude-debut="${esc(jourIso(prRegle.maraudeDebut))}" data-maraude-jours="${Number(prRegle.maraudeJours)}"${maraudeDecalages ? ` data-maraude-decalages="${esc(maraudeDecalages)}"` : ""}` : "";
+  ? ` data-maraude-debut="${esc(jourIso(prRegle.maraudeDebut))}" data-maraude-jours="${Number(prRegle.maraudeJours)}"${maraudeDecalages ? ` data-maraude-decalages="${esc(maraudeDecalages)}"` : ""}${maraudeMentions}` : "";
 const prochainesDates = (quoi) => DATES[quoi] ? `<div class="dates" data-dates="${quoi}" data-api="${AGENDA_API}" data-max="3"${quoi === "maraude" ? maraudeRegle : ""}>
         <span class="lab">${DATES[quoi]}</span>
         <ul aria-live="polite"><li class="dt-squelette" aria-label="Chargement des dates"></li><li class="dt-squelette"></li><li class="dt-squelette"></li></ul>

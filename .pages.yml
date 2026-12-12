@@ -72,16 +72,17 @@ content:
               - { name: maraudeDebut, label: "Maraudes : une date de maraude connue (AAAA-MM-JJ)", type: string, description: "Avec le champ suivant, donne toutes les maraudes (agenda, diaporama, liste sous la carte Maraudes). Les maraudes saisies en plus dans l'admin des événements (titre contenant « maraude ») s'y ajoutent. Laisser vide pour n'avoir que celles de l'agenda." }
               - { name: maraudeJours, label: "Maraudes : tous les combien de jours (ex. 14)", type: number }
               - name: maraudeDecalages
-                label: "Maraudes : dates décalées ou annulées"
-                description: "Quand une maraude de la règle ci-dessus change de jour. Ex. prévue le 26 décembre, nouvelle date le 27. Nouvelle date vide : la maraude est annulée. Les lignes passées peuvent être supprimées."
+                label: "Maraudes : dates décalées, annulées ou particulières"
+                description: "Quand une maraude de la règle ci-dessus change de jour. Ex. prévue le 26 décembre, nouvelle date le 27. Nouvelle date vide : la maraude est annulée. Pour une maraude particulière (ex. « Spéciale fêtes »), remplir la mention : la maraude garde sa date si la nouvelle date est vide. Les lignes passées peuvent être supprimées."
                 type: object
                 list:
                   collapsible:
                     collapsed: true
-                    summary: "{fields.prevue} → {fields.nouvelle}"
+                    summary: "{fields.prevue} → {fields.nouvelle} {fields.mention}"
                 fields:
                   - { name: prevue, label: "Date prévue par la règle", type: date, options: { format: "yyyy-MM-dd" } }
-                  - { name: nouvelle, label: "Nouvelle date (vide = maraude annulée)", type: date, options: { format: "yyyy-MM-dd" } }
+                  - { name: nouvelle, label: "Nouvelle date (vide = maraude annulée, sauf si une mention est remplie)", type: date, options: { format: "yyyy-MM-dd" } }
+                  - { name: mention, label: "Mention (facultatif, ex. Spéciale fêtes)", type: string, description: "Affichée à côté de la date de la maraude, dans l'agenda, le diaporama et la liste sous la carte Maraudes. Jamais de lieu ni d'heure ici." }
               - { name: imagesFond, label: "Afficher les images en fond des diapos", type: boolean, default: false, description: "Décoché (par défaut) : fond coloré, aucune image. Cochez pour que les images (celle de l'événement, ou celles par défaut ci-dessous) servent de fond." }
               - { name: texteSurImage, label: "Écrire le texte sur l'image", type: boolean, default: true, description: "Quand un rendez-vous a une image (affiche de l'événement saisie dans l'admin des événements, ou image par défaut ci-dessous). Ne sert que si les images de fond sont affichées. Décochez si vos images portent déjà leur texte : seule l'image s'affiche, le texte reste lu par les lecteurs d'écran." }
               - { name: imageEvenement, label: "Image de fond par défaut : événements (facultatif)", type: image, description: "Utilisée quand l'événement n'a pas sa propre image. Sans image : fond coloré." }

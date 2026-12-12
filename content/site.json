@@ -24,6 +24,13 @@
       "max": 3,
       "maraudeDebut": "2026-11-14",
       "maraudeJours": 14,
+      "maraudeDecalages": [
+        {
+          "prevue": "2026-12-26",
+          "nouvelle": "2026-12-26",
+          "mention": "Spéciale fêtes"
+        }
+      ],
       "imagesFond": false,
       "texteSurImage": true
     },

@@ -143,3 +143,21 @@ test("agenda : liste du mois sous le calendrier désactivable (un jour touché m
   assert.equal(/class="agenda"[^>]*data-liste="jour"/.test(html), sans);
   assert.match(readFileSync("src/agenda.js", "utf8"), /dataset\.liste === "jour"/);
 });
+
+test("maraudes : une mention (ex. « Spéciale fêtes ») accompagne la date, sans la décaler ni l'annuler", async () => {
+  const { lireMentions, maraudesEntre, lireDecalages } = await import("../src/prochains.js");
+  const m = lireMentions('{"2026-12-26":" Spéciale fêtes ","pas une date":"x","2027-01-09":""}');
+  assert.deepEqual([...m], [["2026-12-26", "Spéciale fêtes"]]);
+  assert.equal(lireMentions("{pas du json").size, 0);
+  assert.equal(lireMentions("").size, 0);
+  // La page publiée porte la mention du 26 décembre et ne décale pas cette maraude.
+  const html = readFileSync("dist/index.html", "utf8");
+  const attr = /data-maraude-mentions="([^"]*)"/.exec(html);
+  assert.ok(attr, "mentions des maraudes dans la page");
+  const mentions = lireMentions(attr[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#39;/g, "'"));
+  assert.equal(mentions.get("2026-12-26"), "Spéciale fêtes");
+  const dec = lireDecalages((/data-maraude-decalages="([^"]*)"/.exec(html) || [])[1]);
+  assert.deepEqual(maraudesEntre("2026-11-14", 14, new Date(2026, 11, 1), new Date(2026, 11, 31), dec).map(iso), ["2026-12-12", "2026-12-26"]);
+  const yml = readFileSync(".pages.yml", "utf8");
+  assert.match(yml, /name: mention, label: "Mention/);
+});
