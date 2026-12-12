@@ -5,7 +5,7 @@
 // Le même chargement remplit aussi le bandeau « Prochains événements » en haut de page et les
 // listes « Prochaines dates » des maraudes. Les dates de la boutique viennent de sa propre base.
 import { buildEventList, isoDay, AGENDA_BRAS_OUVERTS, SOURCE_LES_DEUX } from "./agenda-moteur.js";
-import { chargerOuvertures as lireOuvertures } from "./boutik-dates.js";
+import { chargerOuvertures as lireOuvertures, plageLisible } from "./boutik-dates.js";
 import { choisirProchains, maraudesParRegle, maraudesEntre, lireDecalages, lireMentions } from "./prochains.js";
 import { avecMemoire } from "./cache-lecture.js";
 // Une seule lecture de la base de la boutique pour toute la page.
@@ -21,7 +21,9 @@ const jour = (d) => d.toLocaleDateString("fr-FR", { day: "2-digit" });
 const moisCourt = (d) => d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
 const moisLong = (d) => d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 const dateLongue = (d) => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-const heure = (h) => (h ? h.slice(0, 5).replace(":", " h ").replace(/ h 00$/, " h") : "");
+// Espaces insécables : « 14 h 30 – 17 h » ne se coupe pas en fin de ligne.
+const heure = (h) => (h ? h.slice(0, 5).replace(":", "\u00a0h\u00a0").replace(/\u00a0h\u00a000$/, "\u00a0h") : "");
+const plageHeures = (ev) => [heure(ev.heure), ev.fin ? heure(ev.fin) : ""].filter(Boolean).join("\u00a0–\u00a0");
 const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const lienSur = (u) => (/^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "");
 
@@ -66,21 +68,34 @@ function el(tag, attrs = {}, ...enfants) {
 }
 
 // « Journée portes ouvertes » (ou « portes ouvertes ») toujours en gras, où que le texte s'affiche.
+// Les plages d'horaires (« 10h – 18h », voir plageLisible) vont dans un span qui ne se coupe pas en fin de
+// ligne : Chrome coupe après un tiret même suivi d'une espace insécable.
 const RE_PORTES_OUVERTES = /(?:journ[ée]es?\s+)?portes?[\s-]+ouvertes?/gi;
-export function gras(texte) {
-  const t = String(texte ?? "");
+const RE_PLAGE = /[^\s·]+\u00a0–\u00a0[^\s·]+/g;
+function insecables(t) {
   const morceaux = [];
   let fin = 0;
-  for (const m of t.matchAll(RE_PORTES_OUVERTES)) {
-    morceaux.push(t.slice(fin, m.index), el("strong", { class: "po" }, m[0]));
+  for (const m of t.matchAll(RE_PLAGE)) {
+    morceaux.push(t.slice(fin, m.index), el("span", { class: "insec" }, m[0]));
     fin = m.index + m[0].length;
   }
   morceaux.push(t.slice(fin));
   return morceaux;
 }
+export function gras(texte) {
+  const t = String(texte ?? "");
+  const morceaux = [];
+  let fin = 0;
+  for (const m of t.matchAll(RE_PORTES_OUVERTES)) {
+    morceaux.push(...insecables(t.slice(fin, m.index)), el("strong", { class: "po" }, m[0]));
+    fin = m.index + m[0].length;
+  }
+  morceaux.push(...insecables(t.slice(fin)));
+  return morceaux;
+}
 
 function carte(ev) {
-  const horaire = [heure(ev.heure), ev.fin ? heure(ev.fin) : ""].filter(Boolean).join(" – ");
+  const horaire = plageHeures(ev);
   const quand = ev.dateFin
     ? `Du ${dateLongue(ev.date)} au ${dateLongue(ev.dateFin)}`
     : dateLongue(ev.date);
@@ -93,7 +108,7 @@ function carte(ev) {
       el("h3", {}, ev.emoji ? `${ev.emoji} ` : "", ev.titre || "Événement"),
       el("p", { class: "ag-meta" },
         el("span", {}, quand.charAt(0).toUpperCase() + quand.slice(1)),
-        horaire ? el("span", {}, horaire) : null,
+        horaire ? el("span", {}, gras(horaire)) : null,
         ev.lieu ? el("span", {}, ev.lieu) : null,
         ev.repeat_period ? el("span", { class: "ag-regulier" }, regularite(ev.repeat_period)) : null),
       ev.description ? el("p", { class: "ag-desc" }, ev.description) : null,
@@ -179,7 +194,7 @@ function carteBoutik(o) {
       el("span", { class: "ag-mois" }, moisCourt(o.date))),
     el("div", { class: "ag-corps" },
       el("h3", {}, gras(titreOuverture(o))),
-      el("p", { class: "ag-meta" }, el("span", {}, majuscule(dateLongue(o.date))), o.horaires ? el("span", {}, o.horaires) : null),
+      el("p", { class: "ag-meta" }, el("span", {}, majuscule(dateLongue(o.date))), o.horaires ? el("span", {}, gras(o.horaires)) : null),
       el("a", { href: "/boutik/", class: "ag-lien" }, "Découvrir la boutique")));
 }
 
@@ -204,7 +219,7 @@ async function remplir(bloc) {
   }
   if (bk.status === "fulfilled") {
     for (const o of bk.value.dates) {
-      const horaires = o.horaires || bk.value.plage;
+      const horaires = plageLisible(o.horaires || bk.value.plage);
       items.push({ date: o.date, fin: o.date, sorte: "boutik", titre: o.motif || "P’tite Boutik", carte: () => carteBoutik({ ...o, horaires }) });
     }
   }
@@ -411,10 +426,10 @@ async function remplirProchains(bloc) {
     .map((ev) => ({ date: ev.date, sorte: "evenement", lien: "#agenda", lienTxt: "Voir l’agenda",
       titre: `${ev.emoji ? `${ev.emoji} ` : ""}${ev.titre || "Événement"}`,
       image: imageSure(ev.image_url || (ev.images || [])[0], ORIGINE_IMAGES),
-      detail: [[heure(ev.heure), ev.fin ? heure(ev.fin) : ""].filter(Boolean).join(" – "), ev.lieu].filter(Boolean).join(" · ") }));
+      detail: [plageHeures(ev), ev.lieu].filter(Boolean).join(" · ") }));
   const boutik = bk.status === "fulfilled"
     ? bk.value.dates.map((d) => ({ date: d.date, sorte: "boutik", lien: "/boutik/", lienTxt: "Découvrir la boutique",
-      titre: titreOuverture(d), detail: d.horaires || bk.value.plage }))
+      titre: titreOuverture(d), detail: plageLisible(d.horaires || bk.value.plage) }))
     : [];
   // Maraude : la date seulement (ni lieu ni heure). La règle du site (avec ses décalages) et celles de l'agenda.
   const maraudes = prochainesMaraudes(tous, bloc, max).map((date) => ({ date, sorte: "maraude", lien: "#agenda", lienTxt: "Voir l’agenda", titre: "Maraude de l’Association", detail: mentionDe(bloc, date) }));
@@ -441,7 +456,7 @@ async function remplirDates(zone) {
     let lignes;
     if (zone.dataset.dates === "boutik") {
       const { dates, plage } = await chargerOuvertures();
-      lignes = dates.slice(0, max).map((d) => [dateJour(d.date), [d.motif, d.horaires || plage].filter(Boolean).join(" · ")]);
+      lignes = dates.slice(0, max).map((d) => [dateJour(d.date), [d.motif, plageLisible(d.horaires || plage)].filter(Boolean).join(" · ")]);
     } else if (zone.dataset.dates === "maraude") {
       // Date seule. Si l'agenda ne répond pas, la règle du site suffit.
       const evs = await chargerEvenements(zone.dataset.api).catch(() => []);
@@ -453,7 +468,7 @@ async function remplirDates(zone) {
         .slice(0, max)
         .map((ev) => [dateJour(ev.date), zone.dataset.dates === "evenements"
           ? `${ev.emoji ? `${ev.emoji} ` : ""}${ev.titre || "Événement"}`
-          : [heure(ev.heure), ev.fin ? heure(ev.fin) : ""].filter(Boolean).join(" – ")]);
+          : plageHeures(ev)]);
     }
     if (!lignes.length) {
       ul.replaceChildren(el("li", { class: "dt-vide" }, zone.dataset.vide || "Prochaines dates bientôt annoncées."));
