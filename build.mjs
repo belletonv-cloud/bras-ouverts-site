@@ -183,7 +183,7 @@ const renderers = {
         ${list(b.subjects).length ? field("Sujet", `<select name="subject"><option value="">Choisir…</option>${list(b.subjects).map((x) => `<option>${esc(x)}</option>`).join("")}</select>`) : ""}
         ${field("Votre message", `<textarea name="message" rows="6" required minlength="10" maxlength="5000"></textarea>`, true)}
         ${antiSpam}
-        <p class="note">Vos coordonnées servent uniquement à vous répondre : rien n’est conservé sur le site.</p>
+        <p class="note">Vos coordonnées servent uniquement à vous répondre. Seule l’équipe de l’Association lit votre message, supprimé une fois traité.</p>
         <button class="btn" type="submit">Envoyer le message</button>
         ${status}
       </form>`;
@@ -262,6 +262,14 @@ const prochainsHtml = pr.visible === false ? "" : `
 const body = blocks.map((b) => (renderers[b.type] ? renderers[b.type](b) : "")).join("\n");
 const s = data.site || {};
 const l = data.legal || {};
+const BASE = String(s.url || "").replace(/\/+$/, "");
+// Fiche de l'association pour les moteurs de recherche (schema.org), seulement avec des champs remplis.
+const jsonLd = BASE ? `<script type="application/ld+json">${JSON.stringify({
+  "@context": "https://schema.org", "@type": "NGO", name: s.name || "Bras Ouverts", url: `${BASE}/`, logo: `${BASE}/logo.png`,
+  ...(s.description ? { description: s.description } : {}),
+  ...(l.address ? { address: String(l.address).replace(/\[[^\]]*\]/g, "").trim() || undefined } : {}),
+  areaServed: "Morlaix",
+}).replace(/</g, "\\u003c")}</script>` : "";
 const home = (blocks[0] || {}).anchor || "accueil";
 const faviconUrl = safeUrl((data.site || {}).favicon) || "/favicon.png";
 
@@ -312,6 +320,9 @@ const html = `<!doctype html>
 <meta property="og:title" content="${esc(s.title || s.name)}">
 <meta property="og:description" content="${esc(s.description)}">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="${esc(s.name || "Bras Ouverts")}">
+${jsonLd}
 ${s.url ? `<link rel="canonical" href="${esc(String(s.url).replace(/\/+$/, ""))}/">\n<meta property="og:url" content="${esc(String(s.url).replace(/\/+$/, ""))}/">\n<meta property="og:image" content="${esc(String(s.url).replace(/\/+$/, ""))}/logo.png">` : ""}
 <link rel="icon" href="${esc(faviconUrl)}">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -329,9 +340,10 @@ ${prochainsHtml || /data-dates=|class="agenda"/.test(body) ? `<link rel="modulep
 <script type="module" src="/agenda.js"></script>` : ""}
 </head>
 <body${barre.length ? ' class="avec-barre"' : ""}>
+<a class="evitement" href="#contenu">Aller au contenu</a>
 ${entete(false)}${prochainsHtml}
 
-<main>
+<main id="contenu" tabindex="-1">
 ${body}
 </main>
 
@@ -356,7 +368,11 @@ const soutenirPage = sou.visible === false ? "" : `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(sou.menu || "Nous soutenir")} · ${esc(s.name)}</title>
 <meta name="description" content="${esc(sou.intro || "")}">
-${s.url ? `<link rel="canonical" href="${esc(String(s.url).replace(/\/+$/, ""))}/soutenir/">` : ""}
+<meta property="og:title" content="${esc(sou.menu || "Nous soutenir")} · ${esc(s.name)}">
+<meta property="og:description" content="${esc(sou.intro || "")}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+${BASE ? `<link rel="canonical" href="${esc(BASE)}/soutenir/">\n<meta property="og:url" content="${esc(BASE)}/soutenir/">\n<meta property="og:image" content="${esc(BASE)}/logo.png">` : ""}
 <link rel="icon" href="${esc(faviconUrl)}">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -368,9 +384,10 @@ ${s.url ? `<link rel="canonical" href="${esc(String(s.url).replace(/\/+$/, ""))}
 <script src="/copier.js" defer></script>
 </head>
 <body class="page-soutenir${barre.length ? " avec-barre" : ""}">
+<a class="evitement" href="#contenu">Aller au contenu</a>
 ${entete(true, "/soutenir/")}
 
-<main>
+<main id="contenu" tabindex="-1">
   <section class="soutenir">
     <div class="wrap">
       <div class="sec-head">${sou.label ? `<span class="lab">${esc(sou.label)}</span>` : ""}<h1>${emph(sou.title || "Nous *soutenir*")}</h1>

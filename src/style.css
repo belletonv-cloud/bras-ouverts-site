@@ -45,6 +45,10 @@ html, button, a, input, select, textarea, label, summary { touch-action: manipul
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 var(--body); }
 a { color: var(--accent); }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+/* Lien « Aller au contenu » : invisible tant qu'on ne navigue pas au clavier. */
+.evitement { position: absolute; left: 12px; top: -100px; z-index: 1000; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; }
+.evitement:focus { top: 12px; }
+main:focus { outline: none; }
 h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; font-weight: 700; }
 h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
 h3 { font-size: 1.3rem; }
@@ -393,7 +397,9 @@ body.equipe section { border-top: 0; }
 .pr-nav[hidden] { display: none; }
 .pr-fleche { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
 .pr-fleche:hover { border-color: var(--accent); color: var(--accent); }
-.pr-point { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: width .25s, background .25s; }
+.pr-point { position: relative; width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: width .25s, background .25s; }
+/* Zone de toucher agrandie (≥ 24 px) sans changer l'apparence des points. */
+.pr-point::before { content: ""; position: absolute; inset: -8px -3px; }
 .pr-point[aria-current="true"] { width: 24px; background: var(--vif); }
 .pr-liste { display: grid; margin: 0; padding: 0; list-style: none; }
 .pr-item { grid-area: 1 / 1; display: flex; gap: 18px; align-items: center; min-height: 112px; padding: 18px 22px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--bleu);
