@@ -105,7 +105,8 @@ const renderers = {
       <div class="agenda" data-api="${esc(safeUrl(b.api) || AGENDA_API)}" data-max="${Number(b.max) || 12}"${b.listeMois === false ? ' data-liste="jour"' : ""}${maraudeRegle} data-vide="${esc(b.empty || "Pas de rendez-vous prévu pour le moment. Revenez bientôt !")}">
         <div class="ag-liste" aria-live="polite"><div class="ag-squelette" aria-label="Chargement de l’agenda"></div><div class="ag-squelette"></div></div>
         <noscript><p class="ag-vide">L’agenda a besoin de JavaScript. Écrivez-nous pour connaître les prochaines dates.</p></noscript>
-      </div>`, "agenda-sec"),
+      </div>
+      <p class="ag-abonner"><a href="webcal://www.brasouverts.bzh/agenda.ics">S’abonner au calendrier</a> · <a href="https://calendar.google.com/calendar/r?cid=webcal://www.brasouverts.bzh/agenda.ics" rel="noopener">Ajouter à Google Calendar</a></p>`, "agenda-sec"),
 
   actions: (b) => section(b, `${secHead(b, b.intro ? `\n        <p>${txt(b.intro)}</p>` : "")}
       <div class="actions${list(b.items).filter(visible).length === 1 ? " actions-une" : ""}">

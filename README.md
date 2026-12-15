@@ -40,7 +40,10 @@ Les dates ne se saisissent pas ici mais dans l’administration du site de l’�
 
 Un texte entre crochets dans le contenu, comme `[à compléter]`, s’affiche en gris italique : c’est ce qu’il reste à remplir avant la mise en ligne.
 
-## Modifier le contenu (administration)
+### Flux calendrier (`/agenda.ics`)
+
+`functions/agenda.ics.js` + `lib/ical.js` publient l’agenda en iCalendar (abonnement `webcal://www.brasouverts.bzh/agenda.ics`, lien discret sous le calendrier). La maraude est une série `RRULE` (règle « première maraude + tous les N jours » de Pages CMS, 12 h – 14 h, lieu « Morlaix » seulement) ; une maraude annulée devient `EXDATE`, une maraude déplacée ou avec mention (« Spéciale fêtes ») une occurrence modifiée. Les événements viennent du même Worker que la page ; un événement annulé disparaît. En-têtes : `text/calendar`, `max-age=3600`, CORS `*`. La route figure dans `public/_routes.json` (quota).
+
 
 Comme pour Kap’Itou : https://app.pagescms.org, connexion avec le compte GitHub `belletonv-cloud`, installer l’application Pages CMS sur ce dépôt, puis ajouter les administrateurs dans **Collaborators** (connexion par e-mail, pas besoin de compte GitHub). Raccourci : `/admin` sur le site.
 

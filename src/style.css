@@ -563,3 +563,8 @@ button.cal-case:hover { background: var(--soft); }
   .rib-national dl div:nth-child(3) { grid-column: 1 / -1; } /* le numéro de compte tient sur une ligne */
 }
 .rib-national dd { white-space: nowrap; }
+
+/* Abonnement au calendrier : un simple lien discret sous l'agenda */
+.ag-abonner { margin: 14px 0 0; font-size: .85rem; text-align: center; color: var(--muted, #5b6b7a); }
+.ag-abonner a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ag-abonner a:hover, .ag-abonner a:focus-visible { color: var(--navy, #0b2f55); }

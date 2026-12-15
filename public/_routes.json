@@ -3,6 +3,7 @@
   "description": "Fonctions seulement là où elles sont indispensables (quota Cloudflare). Voir README, section Quota.",
   "include": [
     "/api/*",
+    "/agenda.ics",
     "/boutik",
     "/boutik/",
     "/boutik/index.html",
