@@ -4,6 +4,7 @@
 import site from "../content/site.json";
 import { buildEventList, isoDay, AGENDA_BRAS_OUVERTS, SOURCE_LES_DEUX } from "../src/agenda-moteur.js";
 import { calendrier } from "../lib/ical.js";
+import { ouvertures, plageLisible, lireReseau } from "../src/boutik-dates.js";
 
 const API = "https://eglise-app.belletonv.workers.dev";
 const ENTETES = {
@@ -40,6 +41,16 @@ export async function onRequest({ request }) {
   }
   const evenements = buildEventList(brut, { agenda: AGENDA_BRAS_OUVERTS })
     .map((e) => ({ ...e, jour: isoDay(e.date), jourFin: e.dateFin ? isoDay(e.dateFin) : "" }));
-  const corps = calendrier({ regle, evenements, maintenant: new Date() });
+  // Ouvertures de la P'tite Boutik (sa base) : facultatives, le flux sort sans elles si elle ne répond pas.
+  let boutik = [];
+  try {
+    const { h, fermetures, extras } = await lireReseau();
+    const plage = h.plage || "10h00 – 17h30";
+    boutik = ouvertures({ regles: Array.isArray(h.regles) && h.regles.length ? h.regles : undefined, fermetures, extras, mois: 6 })
+      .map((o) => ({ date: isoDay(o.date), motif: o.motif, horaires: plageLisible(o.horaires || plage) }));
+  } catch (e) {
+    console.error("agenda.ics: boutique injoignable", e?.name || "erreur");
+  }
+  const corps = calendrier({ regle, evenements, boutik, maintenant: new Date() });
   return new Response(request.method === "HEAD" ? null : corps, { headers: ENTETES });
 }

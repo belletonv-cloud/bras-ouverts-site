@@ -50,3 +50,12 @@ test("la fonction envoie les bons en-têtes et la page propose le lien discret",
   assert.match(html, /calendar\.google\.com\/calendar\/r\?cid=webcal:\/\/www\.brasouverts\.bzh\/agenda\.ics/);
   assert.ok(JSON.parse(readFileSync("dist/_routes.json", "utf8")).include.includes("/agenda.ics"));
 });
+
+test("les ouvertures de la boutique sont des journées entières avec leurs horaires", () => {
+  const ics = calendrier({ regle, boutik: [{ date: "2027-01-06", motif: "Journée portes ouvertes", horaires: "10h – 18h" }], maintenant });
+  assert.match(ics, /UID:boutik-2027-01-06@brasouverts\.bzh/);
+  assert.match(ics, /DTSTART;VALUE=DATE:20270106/);
+  assert.match(ics, /DTEND;VALUE=DATE:20270107/);
+  assert.match(ics, /SUMMARY:Journée portes ouvertes/);
+  assert.match(ics, /Horaires : 10h – 18h/);
+});
