@@ -103,7 +103,8 @@ export async function chargerOuvertures() {
     plage: h.plage || "10h00 – 17h30",
   };
 }
-async function lireReseau() {
+// Lecture réseau brute (aussi utilisée par la fonction du flux /agenda.ics, sans mémoire du navigateur).
+export async function lireReseau() {
   const [horaires, fermetures, extras] = await Promise.all([
     lire("config/horaires"),
     lire("fermetures?pageSize=300"),
