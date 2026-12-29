@@ -93,14 +93,14 @@ async function lire(chemin) {
   return res.json();
 }
 
-// { dates: [{ date, horaires, motif, exceptionnelle }], plage: "10h00 – 17h30" }
+// { dates: [{ date, horaires, motif, exceptionnelle }], plage: "10h00 – 18h00" }
 // Les trois lectures (JSON simple) sont gardées en mémoire par cache-lecture.js ; les dates, elles,
 // sont recalculées à chaque visite à partir du jour même.
 export async function chargerOuvertures() {
   const { h, fermetures, extras } = await avecMemoire("boutik", lireReseau);
   return {
     dates: ouvertures({ regles: Array.isArray(h.regles) && h.regles.length ? h.regles : REGLES_DEFAUT, fermetures, extras }),
-    plage: h.plage || "10h00 – 17h30",
+    plage: h.plage || "10h00 – 18h00",
   };
 }
 // Lecture réseau brute (aussi utilisée par la fonction du flux /agenda.ics, sans mémoire du navigateur).

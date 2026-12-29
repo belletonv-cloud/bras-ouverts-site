@@ -45,7 +45,7 @@ export async function onRequest({ request }) {
   let boutik = [];
   try {
     const { h, fermetures, extras } = await lireReseau();
-    const plage = h.plage || "10h00 – 17h30";
+    const plage = h.plage || "10h00 – 18h00";
     boutik = ouvertures({ regles: Array.isArray(h.regles) && h.regles.length ? h.regles : undefined, fermetures, extras, mois: 6 })
       .map((o) => ({ date: isoDay(o.date), motif: o.motif, horaires: plageLisible(o.horaires || plage) }));
   } catch (e) {
